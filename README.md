@@ -1,46 +1,35 @@
 # SecureChat
 
-Messagerie instantanée mobile sécurisée avec authentification PIN, panneau administrateur, messages éphémères, salons et envoi de médias.
+Messagerie web avec inscription, approbation administrateur et salons — application Next.js réelle (pas de démo, pas de comptes en dur), avec base de données PostgreSQL.
 
 ## Fonctionnalités
 
-- **Verrouillage PIN** : écran de verrouillage au démarrage avec clavier numérique
-- **Rôles utilisateur** : admin (`0000`) et utilisateur standard (`1234`)
-- **Panneau admin** : bannir/débloquer des utilisateurs, fermer le site pour tous
-- **Messages éphémères** : auto-destruction après 10 secondes avec barre de progression
-- **Salons** : canaux de groupe avec statut ouvert/verrouillé
-- **Envoi de médias** : simulation de fichiers médias dans les conversations
-- **Protections** : anti-capture d'écran, anti-copier/coller, menu contextuel désactivé
-- **PWA** : Progressive Web App prête à être installée
+- **Inscription réelle** : pseudo + code PIN à 6 chiffres (haché en base, jamais stocké en clair)
+- **Approbation admin** : tout nouveau compte reste `pending` tant qu'un administrateur ne l'approuve pas
+- **Premier compte = admin** : le tout premier compte créé sur une base vide est automatiquement admin et approuvé
+- **Panneau admin** : approuver/refuser les demandes, bannir/débloquer des comptes, créer des salons
+- **Messagerie réelle** : messages persistés en base, échangés entre comptes approuvés (DM et salons)
+- **Messages éphémères** : suppression automatique côté serveur 10 secondes après l'envoi
+- **Sécurité** : PIN haché (bcrypt), session signée (JWT en cookie httpOnly), verrouillage du compte après 5 tentatives échouées
 
-## Utilisation
+## Architecture
 
-1. Ouvrir `index.html` dans un navigateur
-2. Saisir le PIN :
-   - **Admin** : `0000` → accès au panneau de gestion
-   - **User** : `1234` → accès limité aux conversations
-3. Naviguer entre les onglets Messages / Salons / Réglages
-4. Ouvrir une conversation, envoyer des messages (texte, éphémère ou média)
+- **Frontend/Backend** : Next.js (App Router), routes API sous `app/api/*`
+- **Base de données** : PostgreSQL (Vercel Postgres en production)
 
-## Structure
+## Configuration
 
-```
-secure-chat-app/
-├── index.html      # Point d'entrée
-├── style.css       # Styles responsive
-├── app.js          # Logique JavaScript
-├── manifest.json   # Configuration PWA
-└── README.md       # Documentation
-```
+1. Copier `.env.example` en `.env.local` et renseigner :
+   - `POSTGRES_URL` — fournie automatiquement si une base Vercel Postgres est liée au projet
+   - `JWT_SECRET` — chaîne aléatoire longue pour signer les sessions
+2. Installer les dépendances : `npm install`
+3. Initialiser le schéma de base de données : `npm run db:init`
+4. Lancer en local : `npm run dev`
 
-## Déploiement
+## Déploiement (Vercel)
 
-Ce projet est 100% frontend (HTML/CSS/JS vanilla). Il peut être hébergé sur :
-- GitHub Pages
-- Netlify
-- Vercel
-- N'importe quel serveur web statique
-
-## Avertissement
-
-Cette application est un prototype de démonstration. Les protections anti-copie sont implémentées côté client et ne constituent pas une sécurité absolue. Pour une utilisation en production, un backend avec chiffrement E2E réel (Signal Protocol, etc.) et une authentification serveur sont nécessaires.
+1. Importer le repo dans Vercel
+2. Ajouter une base **Vercel Postgres** au projet (Storage → Create Database) — `POSTGRES_URL` est injectée automatiquement
+3. Définir la variable d'environnement `JWT_SECRET`
+4. Après le premier déploiement, exécuter `npm run db:init` (localement avec `POSTGRES_URL` pointant vers la base de prod, ou via `vercel env pull` + le script) pour créer les tables
+5. Créer le premier compte depuis l'app : il devient automatiquement administrateur
