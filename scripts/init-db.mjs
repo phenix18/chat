@@ -1,18 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
+// Optionnel : l'app crée désormais ses tables toute seule au premier accès.
+// Ce script reste utile pour initialiser la base manuellement si besoin.
 import { sql } from '../lib/db.js';
+import { SCHEMA_STATEMENTS } from '../lib/schema.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const schemaPath = path.join(__dirname, '..', 'lib', 'schema.sql');
-const schema = readFileSync(schemaPath, 'utf8');
-
-const statements = schema
-  .split(';')
-  .map((s) => s.trim())
-  .filter(Boolean);
-
-for (const statement of statements) {
+for (const statement of SCHEMA_STATEMENTS) {
   await sql.query(statement);
   console.log('OK:', statement.split('\n')[0].slice(0, 60));
 }

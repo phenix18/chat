@@ -1,35 +1,34 @@
 # SecureChat
 
-Messagerie web avec inscription, approbation administrateur et salons — application Next.js réelle (pas de démo, pas de comptes en dur), avec base de données PostgreSQL.
+Messagerie web avec inscription, approbation administrateur et salons — application Next.js réelle avec base PostgreSQL. Aucune donnée de démo.
 
-## Fonctionnalités
+## Fonctionnement
 
-- **Inscription réelle** : pseudo + code PIN à 6 chiffres (haché en base, jamais stocké en clair)
-- **Approbation admin** : tout nouveau compte reste `pending` tant qu'un administrateur ne l'approuve pas
-- **Premier compte = admin** : le tout premier compte créé sur une base vide est automatiquement admin et approuvé
-- **Panneau admin** : approuver/refuser les demandes, bannir/débloquer des comptes, créer des salons
-- **Messagerie réelle** : messages persistés en base, échangés entre comptes approuvés (DM et salons)
-- **Messages éphémères** : suppression automatique côté serveur 10 secondes après l'envoi
-- **Sécurité** : PIN haché (bcrypt), session signée (JWT en cookie httpOnly), verrouillage du compte après 5 tentatives échouées
-
-## Architecture
-
-- **Frontend/Backend** : Next.js (App Router), routes API sous `app/api/*`
-- **Base de données** : PostgreSQL (Vercel Postgres en production)
-
-## Configuration
-
-1. Copier `.env.example` en `.env.local` et renseigner :
-   - `POSTGRES_URL` — fournie automatiquement si une base Vercel Postgres est liée au projet
-   - `JWT_SECRET` — chaîne aléatoire longue pour signer les sessions
-2. Installer les dépendances : `npm install`
-3. Initialiser le schéma de base de données : `npm run db:init`
-4. Lancer en local : `npm run dev`
+- **Utilisateurs** : créent un compte avec un pseudo + un code PIN à 6 chiffres (haché en base). Le compte reste « en attente » tant que l'admin ne l'approuve pas.
+- **Admin** : pas de création de compte — il se connecte avec le code PIN administrateur (onglet « Admin » sur l'accueil). Le compte admin est créé automatiquement au premier login. Il a accès à tout : approbation/refus des demandes, bannissement, création de salons.
+- **Messagerie réelle** : messages persistés en base (DM + salons), partagés entre tous les comptes approuvés.
+- **Messages éphémères** : supprimés côté serveur 10 secondes après l'envoi.
+- **Sécurité** : PIN haché (bcrypt), session JWT en cookie httpOnly, verrouillage 15 min après 5 tentatives échouées.
 
 ## Déploiement (Vercel)
 
 1. Importer le repo dans Vercel
-2. Ajouter une base **Vercel Postgres** au projet (Storage → Create Database) — `POSTGRES_URL` est injectée automatiquement
-3. Définir la variable d'environnement `JWT_SECRET`
-4. Après le premier déploiement, exécuter `npm run db:init` (localement avec `POSTGRES_URL` pointant vers la base de prod, ou via `vercel env pull` + le script) pour créer les tables
-5. Créer le premier compte depuis l'app : il devient automatiquement administrateur
+2. Ajouter une base **Postgres** au projet (Storage → Create Database) — `POSTGRES_URL` est injectée automatiquement
+3. Déployer. C'est tout : les tables sont créées automatiquement au premier accès.
+
+### Variables d'environnement (optionnelles)
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `ADMIN_PIN` | Code PIN de connexion admin (6 chiffres) | `763609` |
+| `JWT_SECRET` | Secret de signature des sessions | dérivé de l'URL de la base |
+
+**Recommandé en production** : définir `ADMIN_PIN` (pour ne pas garder le PIN par défaut) et `JWT_SECRET` (chaîne aléatoire longue).
+
+## Développement local
+
+```
+npm install
+cp .env.example .env.local   # renseigner POSTGRES_URL
+npm run dev
+```
