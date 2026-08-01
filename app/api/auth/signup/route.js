@@ -2,10 +2,16 @@ import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { PSEUDO_REGEX, PIN_REGEX, hashPin } from '@/lib/auth';
 import { getSetting } from '@/lib/settings';
+import { getClientIp, isIpBlocked } from '@/lib/ip';
 
 export const runtime = 'nodejs';
 
 export async function POST(request) {
+  const clientIp = getClientIp();
+  if (await isIpBlocked(clientIp)) {
+    return NextResponse.json({ error: 'Accès bloqué depuis cette adresse IP.' }, { status: 403 });
+  }
+
   const openSignup = (await getSetting('open_signup')) !== 'false';
   if (!openSignup) {
     return NextResponse.json(
@@ -40,8 +46,8 @@ export async function POST(request) {
   const pinHash = await hashPin(pin);
 
   const { rows } = await sql`
-    INSERT INTO users (pseudo, pin_hash, role, status)
-    VALUES (${pseudo}, ${pinHash}, 'user', 'pending')
+    INSERT INTO users (pseudo, pin_hash, role, status, last_ip)
+    VALUES (${pseudo}, ${pinHash}, 'user', 'pending', ${clientIp})
     RETURNING id, pseudo, role, status
   `;
 

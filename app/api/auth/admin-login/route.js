@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { PIN_REGEX, hashPin, verifyPin, createSessionToken, setSessionCookie } from '@/lib/auth';
 import { getAdminPinHash } from '@/lib/settings';
+import { getClientIp, recordUserIp } from '@/lib/ip';
 
 export const runtime = 'nodejs';
 
@@ -41,6 +42,8 @@ export async function POST(request) {
     `;
     admin = fixed.rows[0];
   }
+
+  await recordUserIp(admin.id, getClientIp());
 
   const token = await createSessionToken(admin);
   const response = NextResponse.json({ user: { id: admin.id, pseudo: admin.pseudo, role: admin.role } });

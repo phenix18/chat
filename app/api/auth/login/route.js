@@ -9,6 +9,7 @@ import {
   MAX_FAILED_ATTEMPTS,
   LOCK_DURATION_MINUTES,
 } from '@/lib/auth';
+import { getClientIp, isIpBlocked } from '@/lib/ip';
 
 export const runtime = 'nodejs';
 
@@ -25,6 +26,11 @@ export async function POST(request) {
 
   if (!pseudo || !PSEUDO_REGEX.test(pseudo) || !pin || !PIN_REGEX.test(pin)) {
     return NextResponse.json({ error: 'Pseudo ou code PIN invalide.' }, { status: 400 });
+  }
+
+  const clientIp = getClientIp();
+  if (await isIpBlocked(clientIp)) {
+    return NextResponse.json({ error: 'Accès bloqué depuis cette adresse IP.' }, { status: 403 });
   }
 
   const { rows } = await sql`SELECT * FROM users WHERE lower(pseudo) = lower(${pseudo})`;
@@ -68,7 +74,7 @@ export async function POST(request) {
     return NextResponse.json({ error: STATUS_MESSAGES[user.status] || 'Compte non autorisé.', status: user.status }, { status: 403 });
   }
 
-  await sql`UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ${user.id}`;
+  await sql`UPDATE users SET failed_attempts = 0, locked_until = NULL, last_ip = ${clientIp} WHERE id = ${user.id}`;
 
   const token = await createSessionToken(user);
   const response = NextResponse.json({ user: { id: user.id, pseudo: user.pseudo, role: user.role } });

@@ -10,7 +10,7 @@ export async function GET() {
   if (error) return error;
 
   const { rows } = await sql`
-    SELECT id, pseudo, role, status, can_create_rooms, created_at
+    SELECT id, pseudo, role, status, can_create_rooms, last_ip, created_at
     FROM users
     ORDER BY (status = 'pending') DESC, created_at DESC
   `;

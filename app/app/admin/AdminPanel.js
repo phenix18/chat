@@ -30,6 +30,10 @@ export default function AdminPanel() {
   const [creatingUser, setCreatingUser] = useState(false);
   const [createUserOpen, setCreateUserOpen] = useState(false);
 
+  const [blockedIps, setBlockedIps] = useState([]);
+  const [newBlockedIp, setNewBlockedIp] = useState('');
+  const [newBlockedIpNote, setNewBlockedIpNote] = useState('');
+
   function showToast(msg) {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
@@ -55,12 +59,21 @@ export default function AdminPanel() {
     }
   }, []);
 
+  const loadBlockedIps = useCallback(async () => {
+    const res = await fetch('/api/admin/blocked-ips');
+    if (res.ok) {
+      const data = await res.json();
+      setBlockedIps(data.blockedIps);
+    }
+  }, []);
+
   useEffect(() => {
     load();
     loadSettings();
+    loadBlockedIps();
     const id = setInterval(load, 8000);
     return () => clearInterval(id);
-  }, [load, loadSettings]);
+  }, [load, loadSettings, loadBlockedIps]);
 
   async function act(userId, action) {
     const res = await fetch(`/api/admin/users/${userId}`, {
@@ -160,6 +173,46 @@ export default function AdminPanel() {
     }
   }
 
+  async function blockIp(ip, note) {
+    const res = await fetch('/api/admin/blocked-ips', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ip, note }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setBlockedIps(data.blockedIps);
+      showToast(`IP ${ip} bloquée.`);
+    } else {
+      showToast(data.error || 'Blocage impossible.');
+    }
+  }
+
+  async function unblockIp(ip) {
+    const res = await fetch('/api/admin/blocked-ips', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ip }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setBlockedIps(data.blockedIps);
+      showToast(`IP ${ip} débloquée.`);
+    } else {
+      showToast(data.error || 'Déblocage impossible.');
+    }
+  }
+
+  async function addBlockedIp(e) {
+    e.preventDefault();
+    const ip = newBlockedIp.trim();
+    if (!ip) return;
+    await blockIp(ip, newBlockedIpNote.trim() || null);
+    setNewBlockedIp('');
+    setNewBlockedIpNote('');
+  }
+
+  const blockedIpSet = new Set(blockedIps.map((b) => b.ip));
   const pending = users.filter((u) => u.status === 'pending');
   const others = users.filter((u) => u.status !== 'pending');
 
@@ -302,6 +355,40 @@ export default function AdminPanel() {
         )}
 
         <div className="settings-section" style={{ paddingBottom: 0 }}>
+          <div className="settings-title">Adresses IP bloquées {blockedIps.length > 0 ? `(${blockedIps.length})` : ''}</div>
+        </div>
+        <div className="admin-panel">
+          {blockedIps.length === 0 && <div className="admin-row">Aucune adresse IP bloquée.</div>}
+          {blockedIps.map((b) => (
+            <div className="admin-row" key={b.ip}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontFamily: 'monospace', fontSize: 13 }}>{b.ip}</div>
+                {b.note && <div style={{ fontSize: 11, color: '#8e8e93' }}>{b.note}</div>}
+              </div>
+              <button className="admin-btn" onClick={() => unblockIp(b.ip)} type="button">Débloquer</button>
+            </div>
+          ))}
+        </div>
+        <form className="new-room-form" onSubmit={addBlockedIp}>
+          <input
+            type="text"
+            placeholder="Adresse IP à bloquer (ex : 203.0.113.42)"
+            value={newBlockedIp}
+            onChange={(e) => setNewBlockedIp(e.target.value)}
+            maxLength={45}
+            required
+          />
+          <input
+            type="text"
+            placeholder="Note (optionnel)"
+            value={newBlockedIpNote}
+            onChange={(e) => setNewBlockedIpNote(e.target.value)}
+            maxLength={100}
+          />
+          <button className="btn-primary" type="submit">Bloquer cette IP</button>
+        </form>
+
+        <div className="settings-section" style={{ paddingBottom: 0 }}>
           <div className="settings-title">Tous les utilisateurs</div>
         </div>
         <div className="admin-panel">
@@ -309,7 +396,15 @@ export default function AdminPanel() {
             <div className="admin-row" key={u.id} style={{ flexWrap: 'wrap' }}>
               <div className="admin-user">
                 <div className="admin-avatar">{initials(u.pseudo)}</div>
-                <div style={{ fontWeight: 600 }}>{u.pseudo}</div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600 }}>{u.pseudo}</div>
+                  {u.last_ip && (
+                    <div style={{ fontSize: 10, color: '#8e8e93', fontFamily: 'monospace' }}>
+                      {u.last_ip}
+                      {blockedIpSet.has(u.last_ip) && ' 🚫'}
+                    </div>
+                  )}
+                </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                 <span className={`admin-status ${u.status}`}>{STATUS_LABEL[u.status] || u.status}</span>
@@ -326,8 +421,18 @@ export default function AdminPanel() {
                     </button>
                     <button className="admin-btn" onClick={() => act(u.id, 'promote')} type="button">Promouvoir admin</button>
                     <button className="admin-btn danger" onClick={() => act(u.id, 'ban')} type="button">Bannir</button>
+                    {u.last_ip && !blockedIpSet.has(u.last_ip) && (
+                      <button className="admin-btn danger" onClick={() => blockIp(u.last_ip, `Utilisateur : ${u.pseudo}`)} type="button">
+                        Bloquer IP
+                      </button>
+                    )}
                     <button className="admin-btn danger" onClick={() => removeUser(u.id, u.pseudo)} type="button">Supprimer</button>
                   </>
+                )}
+                {u.status === 'banned' && u.last_ip && !blockedIpSet.has(u.last_ip) && (
+                  <button className="admin-btn danger" onClick={() => blockIp(u.last_ip, `Utilisateur : ${u.pseudo}`)} type="button">
+                    Bloquer IP
+                  </button>
                 )}
                 {u.role === 'admin' && (
                   <button className="admin-btn danger" onClick={() => act(u.id, 'demote')} type="button">Rétrograder</button>
