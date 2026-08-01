@@ -9,8 +9,9 @@ let ephemeralTimers = [];
 
 const ADMIN_PIN = '0000';
 const USER_PIN = '1234';
+const STORAGE_KEY = 'securechat_state_v1';
 
-const conversations = [
+let conversations = [
   { id: 1, name: 'Léa Martin', avatar: 'LM', online: true, time: '14:32', preview: 'Tu as vu le nouveau projet ?', unread: 2, banned: false },
   { id: 2, name: 'Thomas Dubois', avatar: 'TD', online: false, time: '12:15', preview: 'On se retrouve à 18h ?', unread: 0, banned: false },
   { id: 3, name: 'Équipe Design', avatar: 'ED', online: true, time: 'Hier', preview: 'Camille: J\'ai mis à jour les maquettes', unread: 5, banned: false },
@@ -18,14 +19,14 @@ const conversations = [
   { id: 5, name: 'Alexandre Petit', avatar: 'AP', online: true, time: 'Lun', preview: 'Photo envoyée', unread: 1, banned: false },
 ];
 
-const rooms = [
+let rooms = [
   { name: 'Général', topic: 'Discussions libres et présentations', members: 142, locked: false },
   { name: 'Dev-Frontend', topic: 'React, Vue, CSS et animations', members: 38, locked: false },
   { name: 'Confidential', topic: 'Accès restreint — NDA requis', members: 12, locked: true },
   { name: 'Design Crit', topic: 'Revue de portfolios hebdo', members: 24, locked: false },
 ];
 
-const chatHistory = {
+let chatHistory = {
   1: [
     { from: 'them', text: 'Salut ! Tu as eu le temps de regarder le brief ?', time: '14:28', ephemeral: false },
     { from: 'me', text: 'Oui, je viens de le finir. C\'est assez dense !', time: '14:30', ephemeral: false },
@@ -51,6 +52,33 @@ const chatHistory = {
     { from: 'me', text: 'Incroyable ! Où c\'était ?', time: 'Lun 20:25', ephemeral: false },
   ],
 };
+
+// ===== PERSISTENCE =====
+// Les messages éphémères ne sont jamais persistés : ils doivent
+// s'auto-détruire, pas survivre à un rechargement de page.
+function saveState() {
+  try {
+    const persistedHistory = {};
+    Object.keys(chatHistory).forEach(id => {
+      persistedHistory[id] = chatHistory[id].filter(m => !m.ephemeral);
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      conversations, chatHistory: persistedHistory, rooms, siteClosed
+    }));
+  } catch (e) { /* stockage indisponible (mode privé, quota, ...) */ }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (Array.isArray(data.conversations)) conversations = data.conversations;
+    if (data.chatHistory) chatHistory = data.chatHistory;
+    if (Array.isArray(data.rooms)) rooms = data.rooms;
+    if (typeof data.siteClosed === 'boolean') siteClosed = data.siteClosed;
+  } catch (e) { /* état corrompu : on repart des données par défaut */ }
+}
 
 // ===== PIN SYSTEM =====
 function enterPin(digit) {
@@ -131,17 +159,18 @@ function renderAdminPanel() {
 
 function banUser(id) {
   const c = conversations.find(x => x.id === id);
-  if (c) { c.banned = true; renderConversations(); renderAdminPanel(); showToast(c.name + ' a été banni'); }
+  if (c) { c.banned = true; renderConversations(); renderAdminPanel(); showToast(c.name + ' a été banni'); saveState(); }
 }
 
 function unbanUser(id) {
   const c = conversations.find(x => x.id === id);
-  if (c) { c.banned = false; renderConversations(); renderAdminPanel(); showToast(c.name + ' a été débloqué'); }
+  if (c) { c.banned = false; renderConversations(); renderAdminPanel(); showToast(c.name + ' a été débloqué'); saveState(); }
 }
 
 function shutdownSite() {
   siteClosed = true;
   document.getElementById('siteClosedOverlay').classList.add('active');
+  saveState();
 }
 
 // ===== TOAST =====
@@ -267,6 +296,7 @@ function sendMessage() {
   chatHistory[currentConv].push(msg);
   input.value = '';
   renderMessages();
+  saveState();
   setTimeout(() => { const c = document.getElementById('chatMessages'); c.scrollTop = c.scrollHeight; }, 50);
   if (!ephemeralMode && !mediaMode) {
     setTimeout(() => {
@@ -276,6 +306,7 @@ function sendMessage() {
         const replies = ['D\'accord !', 'Je vois', 'Parfait', 'OK merci', 'Haha', 'Intéressant'];
         chatHistory[currentConv].push({ from: 'them', text: replies[Math.floor(Math.random() * replies.length)], time: time, ephemeral: false });
         if (currentConv === currentConv) renderMessages();
+        saveState();
         setTimeout(() => { const c = document.getElementById('chatMessages'); c.scrollTop = c.scrollHeight; }, 50);
       }, 1500);
     }, 800);
@@ -344,5 +375,7 @@ document.addEventListener('keydown', e => {
 });
 
 // Init
+loadState();
+if (siteClosed) document.getElementById('siteClosedOverlay').classList.add('active');
 renderConversations();
 renderRooms();

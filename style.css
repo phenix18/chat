@@ -7,9 +7,11 @@ body {
   color: #1c1c1e;
   overflow: hidden;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
+  overscroll-behavior: none;
 }
 
 /* ===== APP WRAPPER ===== */
@@ -17,6 +19,7 @@ body {
   width: 100%;
   max-width: 420px;
   height: 100vh;
+  height: 100dvh;
   max-height: 900px;
   background: #ffffff;
   display: flex;
@@ -33,6 +36,7 @@ body {
 @media (min-width: 421px) {
   .secure-app-wrapper {
     height: 90vh;
+    height: 90dvh;
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.15);
     border: 1px solid #e5e5ea;
@@ -50,6 +54,8 @@ body {
   align-items: center;
   justify-content: center;
   padding: 32px;
+  padding-top: calc(32px + env(safe-area-inset-top));
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
   text-align: center;
 }
 .site-closed-overlay.active { display: flex; }
@@ -74,6 +80,8 @@ body {
   align-items: center;
   justify-content: center;
   padding: 32px;
+  padding-top: calc(32px + env(safe-area-inset-top));
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
   transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 .lock-screen.hidden { transform: translateY(-100%); }
@@ -83,6 +91,8 @@ body {
   display: flex; align-items: center; justify-content: center;
   margin-bottom: 20px;
 }
+.lock-info { display: flex; flex-direction: column; align-items: center; }
+.pin-pad-wrap { display: flex; flex-direction: column; align-items: center; }
 .lock-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
 .lock-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 28px; text-align: center; }
 .pin-dots { display: flex; gap: 14px; margin-bottom: 32px; }
@@ -126,6 +136,7 @@ body {
 /* ===== HEADER ===== */
 .chat-header {
   padding: 12px 16px;
+  padding-top: calc(12px + env(safe-area-inset-top));
   border-bottom: 1px solid #e5e5ea;
   display: flex; align-items: center; justify-content: space-between;
   background: #ffffff;
@@ -140,6 +151,7 @@ body {
 .screen {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   display: none;
   flex-direction: column;
 }
@@ -401,6 +413,7 @@ body {
 .bottom-nav {
   display: flex; border-top: 1px solid #e5e5ea;
   background: #ffffff; padding: 6px 0 10px; z-index: 10; flex-shrink: 0;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
 .nav-item {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -428,3 +441,29 @@ body {
   z-index: 50; pointer-events: none; white-space: nowrap;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== RESPONSIVE ===== */
+/* Petits écrans (ex. iPhone SE en 320-359px) */
+@media (max-width: 359px) {
+  .lock-screen { padding-left: 20px; padding-right: 20px; }
+  .pin-pad { max-width: 220px; gap: 8px; }
+  .lock-subtitle { margin-bottom: 20px; }
+  .pin-dots { margin-bottom: 24px; }
+}
+
+/* Paysage bas (clavier ouvert ou petit écran) : icône/texte à gauche, clavier à droite */
+@media (max-height: 480px) and (orientation: landscape) {
+  .lock-screen {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .lock-icon { width: 40px; height: 40px; margin-bottom: 8px; }
+  .lock-title { margin-bottom: 4px; }
+  .lock-subtitle { margin-bottom: 0; }
+  .pin-dots { margin-bottom: 0; margin-top: 12px; }
+  .pin-pad { max-width: 190px; gap: 6px; }
+}
