@@ -56,6 +56,7 @@ button, input { font-family: inherit; }
   background: #1c1c1e; color: #ffffff;
   display: flex; align-items: center; justify-content: center;
   margin-bottom: 20px;
+  border: none; padding: 0; cursor: default; -webkit-tap-highlight-color: transparent;
 }
 .auth-title { font-size: 20px; font-weight: 700; margin-bottom: 14px; text-align: center; }
 .auth-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 24px; text-align: center; }
@@ -280,6 +281,8 @@ button, input { font-family: inherit; }
   padding: 8px 10px; border: 1px solid #e5e5ea; border-radius: 8px; font-size: 14px;
 }
 .new-room-form label { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.new-room-form input[type="number"] { padding: 8px 10px; border: 1px solid #e5e5ea; border-radius: 8px; font-size: 14px; }
+.admin-field-label { font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 4px; }
 
 /* ===== SETTINGS ===== */
 .settings-section { padding: 16px; }

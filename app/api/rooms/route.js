@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
-import { requireApprovedUser, requireAdmin } from '@/lib/guard';
+import { requireApprovedUser } from '@/lib/guard';
 
 export const runtime = 'nodejs';
 
@@ -26,8 +26,11 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  const { user, error } = await requireAdmin();
+  const { user, error } = await requireApprovedUser();
   if (error) return error;
+  if (user.role !== 'admin' && !user.can_create_rooms) {
+    return NextResponse.json({ error: "Tu n'as pas le droit de créer des salons." }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => null);
   const name = body?.name?.trim();

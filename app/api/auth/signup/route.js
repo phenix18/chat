@@ -1,10 +1,19 @@
 import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { PSEUDO_REGEX, PIN_REGEX, hashPin } from '@/lib/auth';
+import { getSetting } from '@/lib/settings';
 
 export const runtime = 'nodejs';
 
 export async function POST(request) {
+  const openSignup = (await getSetting('open_signup')) !== 'false';
+  if (!openSignup) {
+    return NextResponse.json(
+      { error: "L'inscription libre est désactivée. Demande à un administrateur de créer ton compte." },
+      { status: 403 }
+    );
+  }
+
   const body = await request.json().catch(() => null);
   const pseudo = body?.pseudo?.trim();
   const pin = body?.pin;
