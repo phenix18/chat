@@ -7,7 +7,8 @@ import PinPad from '@/components/PinPad';
 export default function HomePage() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
-  const [mode, setMode] = useState('login');
+  const [tab, setTab] = useState('user'); // 'user' | 'admin'
+  const [mode, setMode] = useState('login'); // 'login' | 'signup' (onglet user)
   const [pseudo, setPseudo] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
@@ -26,32 +27,41 @@ export default function HomePage() {
 
   const submit = useCallback(
     async (finalPin) => {
-      if (!pseudo.trim()) {
-        setError('Entre ton pseudo avant le code PIN.');
-        setPin('');
-        return;
-      }
       setSubmitting(true);
       setError('');
       setInfo('');
       try {
-        const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
+        let endpoint;
+        let payload;
+        if (tab === 'admin') {
+          endpoint = '/api/auth/admin-login';
+          payload = { pin: finalPin };
+        } else {
+          if (!pseudo.trim()) {
+            setError('Entre ton pseudo avant le code PIN.');
+            setPin('');
+            setSubmitting(false);
+            return;
+          }
+          endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
+          payload = { pseudo: pseudo.trim(), pin: finalPin };
+        }
+
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pseudo: pseudo.trim(), pin: finalPin }),
+          body: JSON.stringify(payload),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
-        if (mode === 'signup') {
+        if (tab === 'user' && mode === 'signup') {
           if (!res.ok) {
             setError(data.error || 'Erreur lors de la création du compte.');
-            setPin('');
           } else {
             setInfo(data.message);
             setMode('login');
-            setPin('');
           }
+          setPin('');
           return;
         }
 
@@ -73,18 +83,20 @@ export default function HomePage() {
         setSubmitting(false);
       }
     },
-    [pseudo, mode, router]
+    [tab, mode, pseudo, router]
   );
 
   function handlePinChange(value) {
     setPin(value);
+    setError('');
     if (value.length === 6) {
       submit(value);
     }
   }
 
-  function toggleMode() {
-    setMode((m) => (m === 'login' ? 'signup' : 'login'));
+  function switchTab(next) {
+    setTab(next);
+    setMode('login');
     setPin('');
     setError('');
     setInfo('');
@@ -98,6 +110,8 @@ export default function HomePage() {
     );
   }
 
+  const isAdmin = tab === 'admin';
+
   return (
     <div className="app-shell">
       <div className="auth-screen">
@@ -107,35 +121,60 @@ export default function HomePage() {
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
         </div>
-        <div className="auth-title">{mode === 'login' ? 'Connexion' : 'Créer un compte'}</div>
+        <div className="auth-title">SecureChat</div>
+
+        <div className="auth-tabs">
+          <button type="button" className={`auth-tab ${!isAdmin ? 'active' : ''}`} onClick={() => switchTab('user')}>
+            Utilisateur
+          </button>
+          <button type="button" className={`auth-tab ${isAdmin ? 'active' : ''}`} onClick={() => switchTab('admin')}>
+            Admin
+          </button>
+        </div>
+
         <div className="auth-subtitle">
-          {mode === 'login'
-            ? 'Entre ton pseudo puis ton code PIN à 6 chiffres.'
-            : 'Choisis un pseudo et un code PIN à 6 chiffres.'}
+          {isAdmin
+            ? 'Entre le code PIN administrateur.'
+            : mode === 'login'
+              ? 'Ton pseudo, puis ton code PIN à 6 chiffres.'
+              : 'Choisis un pseudo et un code PIN à 6 chiffres.'}
         </div>
 
         {error && <div className="banner banner-error">{error}</div>}
         {info && <div className="banner banner-info">{info}</div>}
 
-        <div className="field">
-          <label htmlFor="pseudo">Pseudo</label>
-          <input
-            id="pseudo"
-            type="text"
-            value={pseudo}
-            onChange={(e) => setPseudo(e.target.value)}
-            placeholder="ex : alex_92"
-            maxLength={20}
-            disabled={submitting}
-            autoComplete="username"
-          />
-        </div>
+        {!isAdmin && (
+          <div className="field">
+            <label htmlFor="pseudo">Pseudo</label>
+            <input
+              id="pseudo"
+              type="text"
+              value={pseudo}
+              onChange={(e) => setPseudo(e.target.value)}
+              placeholder="ex : alex_92"
+              maxLength={20}
+              disabled={submitting}
+              autoComplete="username"
+            />
+          </div>
+        )}
 
         <PinPad value={pin} onChange={handlePinChange} error={!!error} disabled={submitting} />
 
-        <button type="button" className="auth-toggle" onClick={toggleMode}>
-          {mode === 'login' ? "Pas de compte ? Créer un compte" : 'Déjà un compte ? Se connecter'}
-        </button>
+        {!isAdmin && (
+          <button
+            type="button"
+            className="auth-toggle"
+            onClick={() => {
+              setMode((m) => (m === 'login' ? 'signup' : 'login'));
+              setPin('');
+              setError('');
+              setInfo('');
+            }}
+          >
+            {mode === 'login' ? 'Pas de compte ? Créer un compte' : 'Déjà un compte ? Se connecter'}
+          </button>
+        )}
       </div>
     </div>
   );
