@@ -8,9 +8,12 @@ function initials(pseudo) {
   return (pseudo || '?').slice(0, 2);
 }
 
+const DEFAULT_EPHEMERAL_SECONDS = 10;
+
 export default function AppPage() {
   const user = useSession();
   const router = useRouter();
+  const ephemeralSeconds = user?.settings?.ephemeralSeconds || DEFAULT_EPHEMERAL_SECONDS;
 
   const [activeTab, setActiveTab] = useState('messages');
   const [conversations, setConversations] = useState([]);
@@ -258,7 +261,7 @@ export default function AppPage() {
             <button
               className={`icon-btn ${ephemeral ? 'active' : ''}`}
               onClick={() => setEphemeral((v) => !v)}
-              title="Message éphémère (10s)"
+              title={`Message éphémère (${ephemeralSeconds}s)`}
               type="button"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -343,7 +346,7 @@ export default function AppPage() {
                 </div>
               </div>
             ))}
-            {user.role === 'admin' && (
+            {(user.role === 'admin' || user.can_create_rooms) && (
               <>
                 {newRoomOpen ? (
                   <form className="new-room-form" onSubmit={createRoom}>
@@ -388,6 +391,12 @@ export default function AppPage() {
                 <span>Rôle</span>
                 <span className="settings-value">{user.role === 'admin' ? 'Administrateur' : 'Utilisateur'}</span>
               </div>
+              {user.role !== 'admin' && (
+                <div className="settings-row">
+                  <span>Créer des salons</span>
+                  <span className="settings-value">{user.can_create_rooms ? 'Autorisé' : 'Non autorisé'}</span>
+                </div>
+              )}
             </div>
             {user.role === 'admin' && (
               <a className="admin-link-btn" href="/app/admin">

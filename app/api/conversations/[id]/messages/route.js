@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { requireApprovedUser } from '@/lib/guard';
+import { getSetting } from '@/lib/settings';
 
 export const runtime = 'nodejs';
 
@@ -53,7 +54,11 @@ export async function POST(request, { params }) {
     return NextResponse.json({ error: 'Message vide ou trop long (2000 caractères max).' }, { status: 400 });
   }
 
-  const expiresAt = ephemeral ? new Date(Date.now() + 10000).toISOString() : null;
+  let expiresAt = null;
+  if (ephemeral) {
+    const ephemeralSeconds = Number(await getSetting('ephemeral_seconds')) || 10;
+    expiresAt = new Date(Date.now() + ephemeralSeconds * 1000).toISOString();
+  }
 
   const { rows } = await sql`
     INSERT INTO messages (conversation_id, sender_id, text, ephemeral, expires_at)
