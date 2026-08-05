@@ -10,7 +10,7 @@ export default async function AppLayout({ children }) {
   const session = await getSessionUser();
   if (!session) redirect('/');
 
-  const { rows } = await sql`SELECT id, pseudo, role, status, can_create_rooms FROM users WHERE id = ${session.id}`;
+  const { rows } = await sql`SELECT id, pseudo, role, status FROM users WHERE id = ${session.id}`;
   const user = rows[0];
   if (!user || user.status !== 'approved') redirect('/');
 

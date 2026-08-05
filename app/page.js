@@ -10,7 +10,7 @@ const SECRET_TAP_WINDOW_MS = 2500;
 export default function HomePage() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
-  const [siteName, setSiteName] = useState('SecureChat');
+  const [siteName, setSiteName] = useState('SecureShare');
   const [openSignup, setOpenSignup] = useState(true);
   const [tab, setTab] = useState('user'); // 'user' | 'admin' (admin est caché, accès via geste secret)
   const [mode, setMode] = useState('login'); // 'login' | 'signup' (onglet user)

@@ -19,13 +19,13 @@ export async function PATCH(request, { params }) {
   const body = await request.json().catch(() => null);
   const action = body?.action;
 
-  const { rows: targetRows } = await sql`SELECT id, role, status, can_create_rooms FROM users WHERE id = ${userId}`;
+  const { rows: targetRows } = await sql`SELECT id, role, status FROM users WHERE id = ${userId}`;
   const target = targetRows[0];
   if (!target) {
     return NextResponse.json({ error: 'Utilisateur introuvable.' }, { status: 404 });
   }
 
-  // Droits d'accès : promouvoir/rétrograder administrateur, autoriser la création de salons.
+  // Droits d'accès : promouvoir/rétrograder administrateur.
   if (action === 'promote' || action === 'demote') {
     if (action === 'demote') {
       if (target.role !== 'admin') {
@@ -38,18 +38,9 @@ export async function PATCH(request, { params }) {
     }
     const newRole = action === 'promote' ? 'admin' : 'user';
     const { rows } = await sql`
-      UPDATE users SET role = ${newRole}, can_create_rooms = (can_create_rooms OR ${newRole === 'admin'})
+      UPDATE users SET role = ${newRole}
       WHERE id = ${userId}
-      RETURNING id, pseudo, role, status, can_create_rooms
-    `;
-    return NextResponse.json({ user: rows[0] });
-  }
-
-  if (action === 'grant_rooms' || action === 'revoke_rooms') {
-    const value = action === 'grant_rooms';
-    const { rows } = await sql`
-      UPDATE users SET can_create_rooms = ${value} WHERE id = ${userId}
-      RETURNING id, pseudo, role, status, can_create_rooms
+      RETURNING id, pseudo, role, status
     `;
     return NextResponse.json({ user: rows[0] });
   }
@@ -68,7 +59,7 @@ export async function PATCH(request, { params }) {
   const { rows } = await sql`
     UPDATE users SET status = ${transition.to}, failed_attempts = 0, locked_until = NULL
     WHERE id = ${userId}
-    RETURNING id, pseudo, role, status, can_create_rooms
+    RETURNING id, pseudo, role, status
   `;
 
   return NextResponse.json({ user: rows[0] });

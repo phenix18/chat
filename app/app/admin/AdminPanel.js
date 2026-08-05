@@ -15,7 +15,7 @@ export default function AdminPanel() {
 
   const [settings, setSettings] = useState(null);
   const [siteName, setSiteName] = useState('');
-  const [ephemeralSeconds, setEphemeralSeconds] = useState(10);
+  const [maxFileSizeMb, setMaxFileSizeMb] = useState(4);
   const [openSignup, setOpenSignup] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -26,7 +26,6 @@ export default function AdminPanel() {
 
   const [newUserPseudo, setNewUserPseudo] = useState('');
   const [newUserPin, setNewUserPin] = useState('');
-  const [newUserCanCreateRooms, setNewUserCanCreateRooms] = useState(false);
   const [creatingUser, setCreatingUser] = useState(false);
   const [createUserOpen, setCreateUserOpen] = useState(false);
 
@@ -54,7 +53,7 @@ export default function AdminPanel() {
       const data = await res.json();
       setSettings(data.settings);
       setSiteName(data.settings.siteName);
-      setEphemeralSeconds(data.settings.ephemeralSeconds);
+      setMaxFileSizeMb(data.settings.maxFileSizeMb);
       setOpenSignup(data.settings.openSignup);
     }
   }, []);
@@ -107,7 +106,7 @@ export default function AdminPanel() {
       const res = await fetch('/api/admin/settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ siteName, ephemeralSeconds: Number(ephemeralSeconds), openSignup }),
+        body: JSON.stringify({ siteName, maxFileSizeMb: Number(maxFileSizeMb), openSignup }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
@@ -155,14 +154,13 @@ export default function AdminPanel() {
       const res = await fetch('/api/admin/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pseudo: newUserPseudo.trim(), pin: newUserPin, canCreateRooms: newUserCanCreateRooms }),
+        body: JSON.stringify({ pseudo: newUserPseudo.trim(), pin: newUserPin }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         showToast(`Compte "${data.user.pseudo}" créé et approuvé.`);
         setNewUserPseudo('');
         setNewUserPin('');
-        setNewUserCanCreateRooms(false);
         setCreateUserOpen(false);
         load();
       } else {
@@ -241,14 +239,14 @@ export default function AdminPanel() {
           <label className="admin-field-label" htmlFor="siteName">Nom du site</label>
           <input id="siteName" type="text" value={siteName} onChange={(e) => setSiteName(e.target.value)} maxLength={40} required />
 
-          <label className="admin-field-label" htmlFor="ephemeralSeconds">Durée des messages éphémères (secondes)</label>
+          <label className="admin-field-label" htmlFor="maxFileSizeMb">Taille max par fichier (Mo)</label>
           <input
-            id="ephemeralSeconds"
+            id="maxFileSizeMb"
             type="number"
-            min={3}
-            max={300}
-            value={ephemeralSeconds}
-            onChange={(e) => setEphemeralSeconds(e.target.value)}
+            min={1}
+            max={20}
+            value={maxFileSizeMb}
+            onChange={(e) => setMaxFileSizeMb(e.target.value)}
             required
           />
 
@@ -344,10 +342,6 @@ export default function AdminPanel() {
               onChange={(e) => setNewUserPin(e.target.value.replace(/\D/g, ''))}
               required
             />
-            <label>
-              <input type="checkbox" checked={newUserCanCreateRooms} onChange={(e) => setNewUserCanCreateRooms(e.target.checked)} />
-              Autoriser la création de salons
-            </label>
             <button className="btn-primary" type="submit" disabled={creatingUser}>
               {creatingUser ? 'Création...' : 'Créer le compte (auto-approuvé)'}
             </button>
@@ -409,16 +403,8 @@ export default function AdminPanel() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                 <span className={`admin-status ${u.status}`}>{STATUS_LABEL[u.status] || u.status}</span>
                 {u.role === 'admin' && <span className="admin-status approved">Admin</span>}
-                {u.role !== 'admin' && u.can_create_rooms && <span className="admin-status approved">Salons ✓</span>}
                 {u.status === 'approved' && u.role !== 'admin' && (
                   <>
-                    <button
-                      className="admin-btn"
-                      onClick={() => act(u.id, u.can_create_rooms ? 'revoke_rooms' : 'grant_rooms')}
-                      type="button"
-                    >
-                      {u.can_create_rooms ? 'Retirer salons' : 'Autoriser salons'}
-                    </button>
                     <button className="admin-btn" onClick={() => act(u.id, 'promote')} type="button">Promouvoir admin</button>
                     <button className="admin-btn danger" onClick={() => act(u.id, 'ban')} type="button">Bannir</button>
                     {u.last_ip && !blockedIpSet.has(u.last_ip) && (

@@ -10,7 +10,7 @@ export async function GET() {
   if (error) return error;
 
   const { rows } = await sql`
-    SELECT id, pseudo, role, status, can_create_rooms, last_ip, created_at
+    SELECT id, pseudo, role, status, last_ip, created_at
     FROM users
     ORDER BY (status = 'pending') DESC, created_at DESC
   `;
@@ -27,7 +27,6 @@ export async function POST(request) {
   const body = await request.json().catch(() => null);
   const pseudo = body?.pseudo?.trim();
   const pin = body?.pin;
-  const canCreateRooms = Boolean(body?.canCreateRooms);
 
   if (!pseudo || !PSEUDO_REGEX.test(pseudo)) {
     return NextResponse.json(
@@ -49,9 +48,9 @@ export async function POST(request) {
 
   const pinHash = await hashPin(pin);
   const { rows } = await sql`
-    INSERT INTO users (pseudo, pin_hash, role, status, can_create_rooms)
-    VALUES (${pseudo}, ${pinHash}, 'user', 'approved', ${canCreateRooms})
-    RETURNING id, pseudo, role, status, can_create_rooms, created_at
+    INSERT INTO users (pseudo, pin_hash, role, status)
+    VALUES (${pseudo}, ${pinHash}, 'user', 'approved')
+    RETURNING id, pseudo, role, status, created_at
   `;
 
   return NextResponse.json({ user: rows[0] });

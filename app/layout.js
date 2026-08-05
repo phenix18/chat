@@ -1,10 +1,10 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'SecureChat — Messagerie',
-  description: 'Messagerie avec inscription, approbation administrateur et salons.',
+  title: 'SecureShare — Partage de fichiers protégé par PIN',
+  description: 'Envoie des fichiers (Word, PDF, image, audio, vidéo) protégés par un code PIN à un destinataire approuvé.',
   manifest: '/manifest.json',
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'SecureChat' },
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'SecureShare' },
 };
 
 export const viewport = {

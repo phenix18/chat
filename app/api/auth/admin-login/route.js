@@ -29,14 +29,14 @@ export async function POST(request) {
   if (!admin) {
     const pinHash = await hashPin(pin);
     const inserted = await sql`
-      INSERT INTO users (pseudo, pin_hash, role, status, can_create_rooms)
-      VALUES (${ADMIN_PSEUDO}, ${pinHash}, 'admin', 'approved', true)
+      INSERT INTO users (pseudo, pin_hash, role, status)
+      VALUES (${ADMIN_PSEUDO}, ${pinHash}, 'admin', 'approved')
       RETURNING *
     `;
     admin = inserted.rows[0];
   } else if (admin.role !== 'admin' || admin.status !== 'approved') {
     const fixed = await sql`
-      UPDATE users SET role = 'admin', status = 'approved', can_create_rooms = true, failed_attempts = 0, locked_until = NULL
+      UPDATE users SET role = 'admin', status = 'approved', failed_attempts = 0, locked_until = NULL
       WHERE id = ${admin.id}
       RETURNING *
     `;

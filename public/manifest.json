@@ -1,7 +1,7 @@
 {
-  "name": "SecureChat",
-  "short_name": "SecureChat",
-  "description": "Messagerie avec inscription, approbation administrateur et salons.",
+  "name": "SecureShare",
+  "short_name": "SecureShare",
+  "description": "Partage de fichiers protégé par code PIN, avec inscription et approbation administrateur.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
