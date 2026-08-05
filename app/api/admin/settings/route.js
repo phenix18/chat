@@ -28,12 +28,12 @@ export async function PATCH(request) {
     await setSetting('site_name', siteName);
   }
 
-  if (body.ephemeralSeconds !== undefined) {
-    const seconds = Number(body.ephemeralSeconds);
-    if (!Number.isInteger(seconds) || seconds < 3 || seconds > 300) {
-      return NextResponse.json({ error: 'La durée des messages éphémères doit être entre 3 et 300 secondes.' }, { status: 400 });
+  if (body.maxFileSizeMb !== undefined) {
+    const mb = Number(body.maxFileSizeMb);
+    if (!Number.isInteger(mb) || mb < 1 || mb > 20) {
+      return NextResponse.json({ error: 'La taille max par fichier doit être entre 1 et 20 Mo.' }, { status: 400 });
     }
-    await setSetting('ephemeral_seconds', seconds);
+    await setSetting('max_file_size_mb', mb);
   }
 
   if (body.openSignup !== undefined) {
