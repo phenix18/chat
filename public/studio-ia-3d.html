@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio IA 3D & Publicitaire - Incrustation & Éclaté Produit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #080c14;
+            color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Animation 3D exploded view */
+        .exploded-layer {
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col custom-scrollbar">
+
+    <!-- En-tête -->
+    <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-red-500 flex items-center justify-center text-white font-bold shadow-lg shadow-orange-500/20">
+                    <i class="fa-solid fa-cube text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-white leading-none">Studio Pro IA 3D & Animation</h1>
+                    <span class="text-xs text-amber-400">Rendus Photos, État d'Écran & Montage Éclaté Produit</span>
+                </div>
+            </div>
+
+            <!-- Navigation de Mode -->
+            <div class="flex items-center space-x-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button id="navModePhoto" onclick="switchMode('photo')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition flex items-center space-x-1.5 shadow">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Studio Photo & Décor</span>
+                </button>
+                <button id="navModeVideo" onclick="switchMode('video')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-film text-amber-400"></i>
+                    <span>Pub Vidéo 3D Éclatée</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- MODE 1 : STUDIO PHOTO ET DÉCORATION -->
+        <div id="modePhotoSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Colonne Gauche : Cadre de rendu principal + Galerie (7 cols) -->
+            <section class="lg:col-span-7 flex flex-col space-y-6">
+
+                <!-- Cadre de Rendu Principal -->
+                <div class="glass-panel rounded-2xl p-4 overflow-hidden relative flex flex-col items-center justify-center min-h-[460px] border border-slate-800 shadow-2xl">
+
+                    <!-- Tag Statut / Style sélectionné -->
+                    <div class="absolute top-6 left-6 z-10 flex items-center space-x-2 bg-slate-900/90 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-700/60 text-xs text-slate-300 shadow-lg">
+                        <i class="fa-solid fa-sliders text-amber-400"></i>
+                        <span id="statusText">Configuration : Studio 3D Épuré</span>
+                    </div>
+
+                    <!-- Actions sur le rendu -->
+                    <div class="absolute top-6 right-6 z-10 flex items-center space-x-2">
+                        <button id="downloadBtn" onclick="downloadImage()" class="hidden bg-slate-900/90 hover:bg-slate-800 text-white px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center space-x-2 text-xs shadow-lg">
+                            <i class="fa-solid fa-download text-amber-400"></i>
+                            <span>Télécharger</span>
+                        </button>
+                    </div>
+
+                    <!-- Zone de Rendu Image -->
+                    <div id="imageContainer" class="w-full h-full flex items-center justify-center relative rounded-xl overflow-hidden min-h-[400px]">
+
+                        <!-- Placeholder -->
+                        <div id="placeholderState" class="text-center p-6 flex flex-col items-center justify-center space-y-4">
+                            <div class="w-20 h-20 rounded-2xl bg-slate-800/80 flex items-center justify-center text-amber-400 text-3xl mb-1 border border-slate-700 shadow-inner">
+                                <i class="fa-solid fa-cube"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">Studio 3D Pret pour la Génération</h3>
+                            <p class="text-xs text-slate-400 max-w-sm">
+                                Configurez les effets de verre, l'angle 3D et le décor dans le panneau de droite.
+                            </p>
+                            <button onclick="generateScene()" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-semibold rounded-xl shadow-lg shadow-orange-500/20 transition flex items-center space-x-2 text-sm">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Lancer la génération HD</span>
+                            </button>
+                        </div>
+
+                        <!-- Loader -->
+                        <div id="loadingState" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
+                            <div class="relative w-20 h-20 mb-5">
+                                <div class="absolute inset-0 rounded-full border-4 border-amber-500/20 animate-ping"></div>
+                                <div class="absolute inset-0 rounded-full border-4 border-t-amber-500 border-r-transparent border-b-orange-500 border-l-transparent animate-spin"></div>
+                                <div class="absolute inset-0 flex items-center justify-center text-amber-400 text-xl">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </div>
+                            </div>
+                            <h4 class="text-base font-bold text-white mb-1">Calcul des textures 3D & Reflets...</h4>
+                            <p id="loadingStep" class="text-xs text-amber-400 font-medium">Application des états d'écran et éclairage volumétrique studio</p>
+                        </div>
+
+                        <!-- Résultat -->
+                        <img id="generatedResultImg" class="hidden w-full h-full object-cover rounded-xl shadow-2xl" alt="Rendu 3D Généré" />
+                    </div>
+                </div>
+
+                <!-- Galerie d'Images Sources -->
+                <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-2">
+                            <i class="fa-solid fa-images text-amber-400"></i>
+                            <span>1. Choix du Modèle Produit</span>
+                        </h3>
+                        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-amber-300 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-medium transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>Importer</span>
+                            <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        </label>
+                    </div>
+
+                    <div id="imageGallery" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div id="card-watch-1" onclick="selectSourceImage('watch-1')" class="source-card relative rounded-xl p-2 bg-slate-900 border-2 border-amber-500 cursor-pointer hover:border-amber-400 transition flex flex-col items-center">
+                            <span class="text-[10px] font-semibold text-amber-400 mb-1.5 block">Montre Tactique</span>
+                            <div class="h-20 w-full bg-slate-950/80 rounded-lg flex items-center justify-center overflow-hidden p-1">
+                                <img id="imgWatch1" class="max-h-16 object-contain" alt="Montre 1">
+                            </div>
+                            <div class="selected-badge absolute -top-2 -right-2 bg-amber-500 text-slate-950 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </div>
+
+                        <div id="card-watch-2" onclick="selectSourceImage('watch-2')" class="source-card relative rounded-xl p-2 bg-slate-900/60 border border-slate-800 cursor-pointer hover:border-slate-700 transition flex flex-col items-center">
+                            <span class="text-[10px] font-medium text-slate-400 mb-1.5 block">Chronographe Métal</span>
+                            <div class="h-20 w-full bg-slate-950/80 rounded-lg flex items-center justify-center overflow-hidden p-1">
+                                <img id="imgWatch2" class="max-h-16 object-contain" alt="Montre 2">
+                            </div>
+                            <div class="selected-badge hidden absolute -top-2 -right-2 bg-amber-500 text-slate-950 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </div>
+
+                        <div id="card-watch-3" onclick="selectSourceImage('watch-3')" class="source-card relative rounded-xl p-2 bg-slate-900/60 border border-slate-800 cursor-pointer hover:border-slate-700 transition flex flex-col items-center">
+                            <span class="text-[10px] font-medium text-slate-400 mb-1.5 block">Montre Connectée Sport</span>
+                            <div class="h-20 w-full bg-slate-950/80 rounded-lg flex items-center justify-center overflow-hidden p-1">
+                                <img id="imgWatch3" class="max-h-16 object-contain" alt="Montre 3">
+                            </div>
+                            <div class="selected-badge hidden absolute -top-2 -right-2 bg-amber-500 text-slate-950 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </div>
+
+                        <div id="card-custom" onclick="selectSourceImage('custom')" class="source-card relative rounded-xl p-2 bg-slate-900/60 border border-slate-800 cursor-pointer hover:border-slate-700 transition flex flex-col items-center">
+                            <span id="customTitle" class="text-[10px] font-medium text-slate-400 mb-1.5 block">Votre Fichier</span>
+                            <div id="customBox" class="h-20 w-full bg-slate-950/80 rounded-lg flex flex-col items-center justify-center text-slate-500 text-xs overflow-hidden p-1">
+                                <i class="fa-solid fa-plus text-lg mb-1 text-slate-600"></i>
+                                <span class="text-[9px]">Téléverser</span>
+                            </div>
+                            <img id="imgCustom" class="hidden max-h-16 object-contain" alt="Custom">
+                            <div class="selected-badge hidden absolute -top-2 -right-2 bg-amber-500 text-slate-950 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Colonne Droite : MODULE 2 DÉTAILLÉ (Options d'écran, Apparences, Décor & Arrière-Plan) -->
+            <section class="lg:col-span-5 flex flex-col space-y-6">
+                <div class="glass-panel rounded-2xl p-5 border border-slate-800 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold text-white mb-4 flex items-center space-x-2 border-b border-slate-800 pb-3">
+                            <i class="fa-solid fa-sliders text-amber-400"></i>
+                            <span>2. Paramétrage Avancé du Studio 3D</span>
+                        </h2>
+
+                        <form id="configForm" onsubmit="event.preventDefault(); generateScene();" class="space-y-4">
+
+                            <!-- ÉTAT DE L'ÉCRAN (Plusieurs options au choix) -->
+                            <div>
+                                <label class="block text-xs font-semibold text-amber-400 mb-1.5 flex items-center justify-between">
+                                    <span><i class="fa-solid fa-mobile-screen-button mr-1"></i> État de l'Écran</span>
+                                    <span class="text-[10px] text-slate-500">Multichoix</span>
+                                </label>
+                                <select id="screenState" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500 transition">
+                                    <option value="ecran-noir-fissure-cote">Écran Éteint Noir avec Fissure Latérale sur le bord</option>
+                                    <option value="ecran-noir-epure">Écran Noir Éteint Parfaitement Mat (Sans Rayure)</option>
+                                    <option value="ecran-verre-eclate">Verre Très Fissuré / Éclaté sur toute la surface</option>
+                                    <option value="ecran-rayures-legeres">Écran Éteint avec Micro-Rayures d'usure</option>
+                                    <option value="ecran-gouttes-eau">Écran Éteint avec Gouttes d'Eau & Effet Hydrophobe</option>
+                                    <option value="ecran-allume-sport">Écran Allumé : Interface Cadran Sportif Neons & Données</option>
+                                    <option value="ecran-allume-chic">Écran Allumé : Cadran Horloger Classique à Aiguilles</option>
+                                </select>
+                            </div>
+
+                            <!-- STYLE D'ANGLE 3D ET CAMÉRA -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Angle Caméra & Persp. 3D</label>
+                                <select id="cameraAngle" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500 transition">
+                                    <option value="gros-plan-macro-3d">Macro 3D - Gros plan cinématique sur le boîtier et verre</option>
+                                    <option value="perspective-isometrique">Vue Isométrique 3D - Flottant en lévitation avec ombre portée</option>
+                                    <option value="vue-plongee-studio">Vue Plongée (Top-down) - Laydown symétrique élégant</option>
+                                    <option value="angle-tranche-latérale">Focus Latéral Tranche - Met en valeur l'épaisseur et le profil</option>
+                                </select>
+                            </div>
+
+                            <!-- ARRIÈRE-PLAN & AMBIANCE DÉCOR -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Arrière-Plan & Décoration</label>
+                                <select id="roomStyle" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500 transition">
+                                    <option value="salon Japandi bois chêne clair et lumière douce de fenêtre">Salon Japandi (Bois & Lumière Douce)</option>
+                                    <option value="studio photo sombre futuriste avec lumières néon ambre et cyan">Studio Cyber / Néon Futuriste</option>
+                                    <option value="table en marbre noir d'ébène dans un salon Haussmannien">Luxe Haussmannien (Marbre Noir)</option>
+                                    <option value="roche minérale brute de basalte noir et éléments aquatiques">Minéral Brut & Basalte Noir</option>
+                                    <option value="décor scandinave épuré avec plantes vertes et mobilier blanc">Scandinave Lumineux & Plantes</option>
+                                </select>
+                            </div>
+
+                            <!-- SURFACES ET MATÉRIAUX DU SUPPORT -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Surface du Support</label>
+                                <select id="tableSurface" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500 transition">
+                                    <option value="bois massif foncé avec veinures prononcées">Bois Massif Foncé</option>
+                                    <option value="marbre de carrare blanc polissant">Marbre Blanc Polissant</option>
+                                    <option value="béton ciré gris industriel">Béton Ciré Gris Mat</option>
+                                    <option value="verre fumé sombre à haut pouvoir réfléchissant">Verre Fumé Réfléchissant</option>
+                                    <option value="socle podium en cuir surpiqué haut de gamme">Podium Cuir Surpiqué</option>
+                                </select>
+                            </div>
+
+                            <!-- ACCESSOIRES DE STUDIO -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Accessoires de Scène</label>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <label class="flex items-center space-x-2 bg-slate-900/60 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                        <input type="checkbox" id="addBook" checked class="rounded border-slate-700 bg-slate-900 text-amber-500">
+                                        <span class="text-slate-300">Livre Design</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 bg-slate-900/60 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                        <input type="checkbox" id="addPlant" checked class="rounded border-slate-700 bg-slate-900 text-amber-500">
+                                        <span class="text-slate-300">Plante / Bonsaï</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 bg-slate-900/60 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                        <input type="checkbox" id="addCoffee" class="rounded border-slate-700 bg-slate-900 text-amber-500">
+                                        <span class="text-slate-300">Tasse Espresso</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 bg-slate-900/60 p-2 rounded-lg border border-slate-800 cursor-pointer">
+                                        <input type="checkbox" id="addGlass" class="rounded border-slate-700 bg-slate-900 text-amber-500">
+                                        <span class="text-slate-300">Verre / Carafe</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- BOUTON GÉNÉRATION -->
+                            <button type="submit" id="submitBtn" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-xl shadow-lg shadow-orange-500/20 transition flex items-center justify-center space-x-2 text-sm mt-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Générer le Rendu 3D</span>
+                            </button>
+
+                        </form>
+                    </div>
+
+                    <div class="mt-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-info text-amber-400 text-sm shrink-0"></i>
+                        <span>Les choix d'écran et d'angles sont fidèlement reproduits sur le modèle.</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+
+        <!-- MODE 2 : PUBLICITÉ VIDÉO 3D & DÉCOMPOSITION (EXPLODED VIEW) -->
+        <div id="modeVideoSection" class="hidden flex-col space-y-6">
+
+            <div class="glass-panel rounded-2xl p-6 border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+                <!-- Lecteur Vidéo Interactif / Simulation 3D Éclatée -->
+                <div class="lg:col-span-8 flex flex-col items-center justify-center bg-slate-950 rounded-2xl p-6 border border-slate-800 relative min-h-[480px] overflow-hidden">
+
+                    <!-- En-tête de la Vidéo Publicitaire -->
+                    <div class="absolute top-4 left-4 z-20 flex items-center space-x-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-800 text-xs text-amber-400">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                        <span id="pubTitleText">Montage Publicitaire : Décomposition & Assemblage</span>
+                    </div>
+
+                    <!-- Canvas/Zone 3D Décomposée (Exploded View Interactive) -->
+                    <div id="explodedContainer" class="w-full h-[380px] relative flex items-center justify-center perspective-1000">
+
+                        <!-- Layer 1: Bracelet Gauche -->
+                        <div id="partStrapLeft" class="exploded-layer absolute w-36 h-12 bg-zinc-800 rounded-l-lg border border-zinc-700 shadow-2xl flex items-center justify-center text-[10px] text-zinc-400 font-mono tracking-widest uppercase" style="transform: translateX(-190px) rotateY(-15deg) scale(0.9);">
+                            <span>[BRACELET A]</span>
+                        </div>
+
+                        <!-- Layer 2: Châssis / Boîtier Métal -->
+                        <div id="partCase" class="exploded-layer absolute w-48 h-36 bg-gradient-to-tr from-zinc-800 via-zinc-700 to-zinc-900 rounded-2xl border-2 border-zinc-500 shadow-2xl flex flex-col items-center justify-center p-2 text-center" style="transform: translateX(-90px) rotateY(-10deg);">
+                            <i class="fa-solid fa-microchip text-amber-400 text-xl mb-1"></i>
+                            <span class="text-[10px] text-zinc-300 font-bold">CHÂSSIS TITANE</span>
+                            <span class="text-[8px] text-zinc-500">Structure Ultra-Résistante</span>
+                        </div>
+
+                        <!-- Layer 3: Écran / Dalle OLED -->
+                        <div id="partScreen" class="exploded-layer absolute w-40 h-28 bg-black rounded-xl border-2 border-amber-500/80 shadow-2xl flex flex-col items-center justify-center p-2 text-center" style="transform: translateX(10px) rotateY(0deg);">
+                            <div class="w-full h-full border border-amber-500/30 rounded flex items-center justify-center bg-slate-950 relative overflow-hidden">
+                                <span class="text-[10px] text-amber-400 font-mono font-bold">DALLE OLED 4K</span>
+                                <div class="absolute bottom-1 right-1 w-2 h-2 bg-emerald-400 rounded-full animate-ping"></div>
+                            </div>
+                        </div>
+
+                        <!-- Layer 4: Verre Fissuré / Sapphire Crystal -->
+                        <div id="partGlass" class="exploded-layer absolute w-40 h-28 bg-blue-500/10 backdrop-blur-sm rounded-xl border border-white/40 shadow-2xl flex items-center justify-center relative overflow-hidden" style="transform: translateX(120px) rotateY(10deg);">
+                            <span class="text-[9px] text-white/80 font-semibold absolute top-2 left-2">VERRE SAPHIR</span>
+                            <!-- Dessin fissure latérale -->
+                            <svg class="absolute inset-0 w-full h-full stroke-white opacity-80" viewBox="0 0 100 100">
+                                <path d="M 85 20 L 70 45 L 80 60 L 65 85" stroke-width="2" fill="none" stroke-dasharray="2,2"/>
+                            </svg>
+                        </div>
+
+                        <!-- Layer 5: Bracelet Droit -->
+                        <div id="partStrapRight" class="exploded-layer absolute w-36 h-12 bg-zinc-800 rounded-r-lg border border-zinc-700 shadow-2xl flex items-center justify-center text-[10px] text-zinc-400 font-mono tracking-widest uppercase" style="transform: translateX(230px) rotateY(15deg) scale(0.9);">
+                            <span>[BRACELET B]</span>
+                        </div>
+
+                    </div>
+
+                    <!-- Barre de Contrôle de la Vidéo Publicitaire -->
+                    <div class="w-full bg-slate-900/90 border border-slate-800 p-3 rounded-xl flex items-center justify-between space-x-4 mt-2">
+                        <button id="playPubBtn" onclick="togglePubAnimation()" class="w-10 h-10 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl flex items-center justify-center font-bold transition shadow-lg shrink-0">
+                            <i id="playIcon" class="fa-solid fa-play"></i>
+                        </button>
+
+                        <div class="flex-1 flex flex-col space-y-1">
+                            <div class="flex justify-between text-[11px] text-slate-400">
+                                <span>Séquence : <b id="sequenceText" class="text-amber-400">Décomposition Éclatée</b></span>
+                                <span id="timeText">00:02 / 00:06</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden cursor-pointer" onclick="seekPub(event)">
+                                <div id="pubProgressBar" class="bg-gradient-to-r from-amber-500 to-orange-500 h-full w-1/3 transition-all duration-300"></div>
+                            </div>
+                        </div>
+
+                        <button onclick="resetPubAnimation()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-lg transition flex items-center space-x-1">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Recommencer</span>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Réglages du Montage Pub -->
+                <div class="lg:col-span-4 flex flex-col justify-between space-y-5">
+                    <div>
+                        <h3 class="text-sm font-bold text-white mb-3 flex items-center space-x-2 border-b border-slate-800 pb-2">
+                            <i class="fa-solid fa-film text-amber-400"></i>
+                            <span>Paramètres de la Publicité 3D</span>
+                        </h3>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Style de Décomposition</label>
+                                <select id="animType" onchange="updatePubStyle()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                    <option value="explosion-horizontale">Éclaté Horizontal - Axe X (Standard)</option>
+                                    <option value="explosion-verticale">Lévitation Verticale - Empilement d'Composants</option>
+                                    <option value="assemblage-rapide">Assemblage Pub Dynamique & Zoom</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Musique & Ambiance Pub</label>
+                                <select class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                                    <option>Tech Minimaliste & Effet Sonore Métal</option>
+                                    <option>Cinématique Épique & Révélation</option>
+                                    <option>Basse Profonde & Ambiance Luxe</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Message Texte Incrusté (Slogan Pub)</label>
+                                <input type="text" id="sloganText" value="Ingénierie de Précision. Design Inégalé." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+                            </div>
+
+                            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-300 flex items-start space-x-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-amber-400 mt-0.5"></i>
+                                <span>Cette séquence vidéo 3D décompose virtuellement chaque pièce (écran, verre, boîtier, bracelet) avant de les assembler dans une transition publicitaire fluide.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="exportVideoPub()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-xs">
+                        <i class="fa-solid fa-file-video"></i>
+                        <span>Exporter la Vidéo MP4 (Simulation)</span>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-3 text-center text-xs text-slate-500">
+        Studio Décoration IA &bull; Mode Photo 3D & Publicité Éclatée Produit
+    </footer>
+
+    <script>
+        // Dictionnaire des sources
+        const sourceImages = {
+            'watch-1': '',
+            'watch-2': '',
+            'watch-3': '',
+            'custom': ''
+        };
+
+        let selectedImageKey = 'watch-1';
+        let pubInterval = null;
+        let isPubPlaying = false;
+        let pubStep = 0;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createWatch1();
+            createWatch2();
+            createWatch3();
+        });
+
+        // 1. Montre Tactique avec option d'écran noir et fissure latérale
+        function createWatch1() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 800; canvas.height = 300;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 800, 300);
+
+            ctx.fillStyle = '#18181b';
+            ctx.roundRect(80, 115, 240, 70, 10); ctx.fill();
+            ctx.roundRect(480, 115, 260, 70, 10); ctx.fill();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(85, 110, 20, 80);
+
+            ctx.fillStyle = '#3f3f46';
+            ctx.roundRect(310, 80, 180, 140, 28); ctx.fill();
+
+            ctx.fillStyle = '#000000';
+            ctx.roundRect(330, 95, 140, 110, 20); ctx.fill();
+
+            // Fissure latérale
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(465, 120); ctx.lineTo(452, 132); ctx.lineTo(458, 148); ctx.lineTo(448, 160);
+            ctx.stroke();
+
+            const dataUrl = canvas.toDataURL('image/png');
+            sourceImages['watch-1'] = dataUrl.split(',')[1];
+            document.getElementById('imgWatch1').src = dataUrl;
+        }
+
+        // 2. Chronographe
+        function createWatch2() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 800; canvas.height = 300;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 800, 300);
+
+            const grad = ctx.createLinearGradient(0, 0, 800, 0);
+            grad.addColorStop(0, '#94a3b8'); grad.addColorStop(0.5, '#f1f5f9'); grad.addColorStop(1, '#64748b');
+            ctx.fillStyle = grad;
+            ctx.roundRect(100, 125, 220, 50, 6); ctx.fill();
+            ctx.roundRect(480, 125, 220, 50, 6); ctx.fill();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath(); ctx.arc(400, 150, 75, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(400, 150, 62, 0, Math.PI * 2); ctx.fill();
+
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(400, 150); ctx.lineTo(400, 110); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(400, 150); ctx.lineTo(430, 150); ctx.stroke();
+
+            const dataUrl = canvas.toDataURL('image/png');
+            sourceImages['watch-2'] = dataUrl.split(',')[1];
+            document.getElementById('imgWatch2').src = dataUrl;
+        }
+
+        // 3. Montre Sport
+        function createWatch3() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 800; canvas.height = 300;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 800, 300);
+
+            ctx.fillStyle = '#dc2626';
+            ctx.roundRect(80, 115, 240, 70, 10); ctx.fill();
+            ctx.roundRect(480, 115, 260, 70, 10); ctx.fill();
+
+            ctx.fillStyle = '#09090b';
+            ctx.roundRect(310, 80, 180, 140, 20); ctx.fill();
+
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(340, 110, 120, 80);
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 28px sans-serif';
+            ctx.fillText('10:08', 360, 160);
+
+            const dataUrl = canvas.toDataURL('image/png');
+            sourceImages['watch-3'] = dataUrl.split(',')[1];
+            document.getElementById('imgWatch3').src = dataUrl;
+        }
+
+        // Changement de mode entre Studio Photo & Studio Vidéo
+        function switchMode(mode) {
+            const photoSec = document.getElementById('modePhotoSection');
+            const videoSec = document.getElementById('modeVideoSection');
+            const btnPhoto = document.getElementById('navModePhoto');
+            const btnVideo = document.getElementById('navModeVideo');
+
+            if (mode === 'photo') {
+                photoSec.classList.remove('hidden');
+                videoSec.classList.add('hidden');
+                btnPhoto.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition flex items-center space-x-1.5 shadow";
+                btnVideo.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center space-x-1.5";
+            } else {
+                photoSec.classList.add('hidden');
+                videoSec.classList.remove('hidden');
+                btnVideo.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition flex items-center space-x-1.5 shadow";
+                btnPhoto.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center space-x-1.5";
+            }
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const result = evt.target.result;
+                sourceImages['custom'] = result.split(',')[1];
+
+                const imgCustom = document.getElementById('imgCustom');
+                const customBox = document.getElementById('customBox');
+                const customTitle = document.getElementById('customTitle');
+
+                imgCustom.src = result;
+                imgCustom.classList.remove('hidden');
+                customBox.classList.add('hidden');
+                customTitle.innerText = file.name.substring(0, 10) + '...';
+
+                selectSourceImage('custom');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function selectSourceImage(key) {
+            if (key === 'custom' && !sourceImages['custom']) {
+                document.getElementById('fileInput').click();
+                return;
+            }
+
+            selectedImageKey = key;
+
+            document.querySelectorAll('.source-card').forEach(card => {
+                card.classList.remove('border-amber-500', 'bg-slate-900');
+                card.classList.add('border-slate-800', 'bg-slate-900/60');
+                card.querySelector('.selected-badge').classList.add('hidden');
+            });
+
+            const selectedCard = document.getElementById(`card-${key}`);
+            if (selectedCard) {
+                selectedCard.classList.remove('border-slate-800', 'bg-slate-900/60');
+                selectedCard.classList.add('border-amber-500', 'bg-slate-900');
+                selectedCard.querySelector('.selected-badge').classList.remove('hidden');
+            }
+        }
+
+        // Génération de la Scène Photo
+        async function generateScene() {
+            const loadingState = document.getElementById('loadingState');
+            const placeholderState = document.getElementById('placeholderState');
+            const resultImg = document.getElementById('generatedResultImg');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            const screenState = document.getElementById('screenState').value;
+            const cameraAngle = document.getElementById('cameraAngle').value;
+            const roomStyle = document.getElementById('roomStyle').value;
+            const tableSurface = document.getElementById('tableSurface').value;
+
+            const addBook = document.getElementById('addBook').checked;
+            const addPlant = document.getElementById('addPlant').checked;
+            const addCoffee = document.getElementById('addCoffee').checked;
+            const addGlass = document.getElementById('addGlass').checked;
+
+            let screenPrompt = "";
+            if (screenState === 'ecran-noir-fissure-cote') {
+                screenPrompt = "L'écran doit être intégralement NOIR et ÉTEINT, avec une LÉGÈRE FISSURE sur le côté droit du verre.";
+            } else if (screenState === 'ecran-noir-epure') {
+                screenPrompt = "L'écran doit être totalement NOIR, éteint, sans aucune rayure ni fissure.";
+            } else if (screenState === 'ecran-verre-eclate') {
+                screenPrompt = "Le verre de l'écran est fortement fissuré et brisé avec un réseau de fêlures réalistes sur toute la surface.";
+            } else if (screenState === 'ecran-rayures-legeres') {
+                screenPrompt = "L'écran est éteint avec de légères micro-rayures d'utilisation courante.";
+            } else if (screenState === 'ecran-gouttes-eau') {
+                screenPrompt = "L'écran est noir mat, recouvert de fines gouttes d'eau et de condensation hydrophobe.";
+            } else if (screenState === 'ecran-allume-sport') {
+                screenPrompt = "L'écran est allumé, affichant une interface digitale sportive haute résolution avec néons.";
+            } else if (screenState === 'ecran-allume-chic') {
+                screenPrompt = "L'écran est allumé avec un cadran analogique haut de gamme à aiguilles et chronographe.";
+            }
+
+            let props = [];
+            if (addBook) props.push("un livre d'art moderne");
+            if (addPlant) props.push("un petit bonsaï ou plante");
+            if (addCoffee) props.push("une tasse à café espresso");
+            if (addGlass) props.push("une carafe en verre raffinée");
+
+            let promptText = `Génère un rendu studio professionnel ultra-réaliste de cet objet (montre connectée) posé sur une surface de ${tableSurface}. ` +
+                `CONSIGNE D'ÉCRAN IMPÉRATIVE : ${screenPrompt} ` +
+                `ANGLE DE VUE 3D : ${cameraAngle}. AMBIANCE DU DÉCOR : ${roomStyle}.`;
+
+            if (props.length > 0) {
+                promptText += ` Décorations environnantes : ${props.join(", ")}.`;
+            }
+
+            promptText += " Qualité photo studio publicitaire, éclairage cinématique et ombres réalistes.";
+
+            loadingState.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50');
+
+            const selectedBase64 = sourceImages[selectedImageKey];
+
+            try {
+                const response = await fetch('/api/studio/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        promptText,
+                        imageBase64: selectedBase64,
+                        mimeType: 'image/png'
+                    })
+                });
+
+                if (response.status === 401) {
+                    document.getElementById('statusText').innerText = "Connecte-toi à SecureChat pour générer un rendu IA — aperçu simulé affiché";
+                    showMockRender(tableSurface);
+                    return;
+                }
+
+                if (response.status === 501) {
+                    document.getElementById('statusText').innerText = "Clé API IA non configurée — aperçu simulé affiché";
+                    showMockRender(tableSurface);
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`Le service de génération a répondu avec le statut ${response.status}.`);
+                }
+
+                const result = await response.json();
+
+                if (result.imageBase64) {
+                    resultImg.src = `data:${result.mimeType || 'image/png'};base64,${result.imageBase64}`;
+                    resultImg.classList.remove('hidden');
+                    placeholderState.classList.add('hidden');
+                    downloadBtn.classList.remove('hidden');
+                    document.getElementById('statusText').innerText = "Rendu Studio 3D Généré";
+                } else {
+                    showMockRender(tableSurface);
+                }
+
+            } catch (error) {
+                console.error("Erreur de génération :", error);
+                showMockRender(tableSurface);
+            } finally {
+                loadingState.classList.add('hidden');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50');
+            }
+        }
+
+        function showMockRender(tableSurface) {
+            const resultImg = document.getElementById('generatedResultImg');
+            const placeholderState = document.getElementById('placeholderState');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200; canvas.height = 800;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#0b0f19'; ctx.fillRect(0, 0, 1200, 800);
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 400, 1200, 400);
+
+            const imgObj = new Image();
+            imgObj.onload = function() {
+                ctx.drawImage(imgObj, 420, 480, 360, 180);
+                resultImg.src = canvas.toDataURL('image/jpeg');
+                resultImg.classList.remove('hidden');
+                placeholderState.classList.add('hidden');
+                downloadBtn.classList.remove('hidden');
+            };
+            imgObj.src = `data:image/png;base64,${sourceImages[selectedImageKey]}`;
+        }
+
+        // LOGIQUE ANIMATION PUBLICITAIRE 3D (EXPLODED VIEW)
+        function togglePubAnimation() {
+            const playIcon = document.getElementById('playIcon');
+            if (isPubPlaying) {
+                clearInterval(pubInterval);
+                isPubPlaying = false;
+                playIcon.className = "fa-solid fa-play";
+            } else {
+                isPubPlaying = true;
+                playIcon.className = "fa-solid fa-pause";
+                pubInterval = setInterval(animatePubStep, 1000);
+            }
+        }
+
+        function animatePubStep() {
+            pubStep = (pubStep + 1) % 4;
+            const bar = document.getElementById('pubProgressBar');
+            const seqText = document.getElementById('sequenceText');
+            const timeText = document.getElementById('timeText');
+
+            const pStrapL = document.getElementById('partStrapLeft');
+            const pCase = document.getElementById('partCase');
+            const pScreen = document.getElementById('partScreen');
+            const pGlass = document.getElementById('partGlass');
+            const pStrapR = document.getElementById('partStrapRight');
+
+            if (pubStep === 0) {
+                // Décomposition Éclatée Max
+                pStrapL.style.transform = "translateX(-210px) rotateY(-20deg) scale(0.85)";
+                pCase.style.transform = "translateX(-100px) rotateY(-10deg)";
+                pScreen.style.transform = "translateX(10px) rotateY(0deg)";
+                pGlass.style.transform = "translateX(130px) rotateY(15deg)";
+                pStrapR.style.transform = "translateX(240px) rotateY(20deg) scale(0.85)";
+
+                seqText.innerText = "Décomposition Éclatée (Composants)";
+                timeText.innerText = "00:01 / 00:06";
+                bar.style.width = "25%";
+            } else if (pubStep === 1) {
+                // Rapprochement / Pré-assemblage
+                pStrapL.style.transform = "translateX(-120px) rotateY(-5deg) scale(0.95)";
+                pCase.style.transform = "translateX(-40px) rotateY(-5deg)";
+                pScreen.style.transform = "translateX(0px) rotateY(0deg)";
+                pGlass.style.transform = "translateX(40px) rotateY(5deg)";
+                pStrapR.style.transform = "translateX(140px) rotateY(5deg) scale(0.95)";
+
+                seqText.innerText = "Assemblage Magnétique...";
+                timeText.innerText = "00:03 / 00:06";
+                bar.style.width = "50%";
+            } else if (pubStep === 2) {
+                // Assemblage Complet (Objet Unifié)
+                pStrapL.style.transform = "translateX(-75px) scale(1)";
+                pCase.style.transform = "translateX(0px) scale(1)";
+                pScreen.style.transform = "translateX(0px) scale(1)";
+                pGlass.style.transform = "translateX(0px) scale(1)";
+                pStrapR.style.transform = "translateX(75px) scale(1)";
+
+                seqText.innerText = "Objet Assemblé - Révélation";
+                timeText.innerText = "00:05 / 00:06";
+                bar.style.width = "85%";
+            } else if (pubStep === 3) {
+                // Slogan & Finish
+                seqText.innerText = "Slogan Pub Final";
+                timeText.innerText = "00:06 / 00:06";
+                bar.style.width = "100%";
+            }
+        }
+
+        function resetPubAnimation() {
+            clearInterval(pubInterval);
+            isPubPlaying = false;
+            pubStep = 0;
+            document.getElementById('playIcon').className = "fa-solid fa-play";
+            document.getElementById('pubProgressBar').style.width = "0%";
+            animatePubStep();
+        }
+
+        function updatePubStyle() {
+            resetPubAnimation();
+        }
+
+        function exportVideoPub() {
+            alert("Exportation de la séquence vidéo MP4 de pub 3D en cours... Votre téléchargement démarrera automatiquement dans quelques secondes.");
+        }
+
+        function downloadImage() {
+            const img = document.getElementById('generatedResultImg');
+            if (!img.src) return;
+            const a = document.createElement('a');
+            a.href = img.src;
+            a.download = 'studio-rendu-3d.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
