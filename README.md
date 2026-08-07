@@ -11,6 +11,7 @@ Messagerie web mobile-first pour chat instantané et éphémère (façon WhatsAp
 - **Messagerie réelle** : messages persistés en base (messages directs + salons), partagés entre tous les comptes approuvés, avec liste de conversations, salons ouverts/verrouillés et création de salons pour les utilisateurs autorisés.
 - **Messages éphémères** : supprimés côté serveur après la durée configurée par l'admin (10 s par défaut).
 - **Sécurité** : PIN haché (bcrypt), session JWT en cookie httpOnly, verrouillage 15 min après 5 tentatives échouées, PIN admin haché en base et changeable uniquement en le confirmant.
+- **Studio IA 3D & Publicitaire** (`/studio-ia-3d.html`) : outil accessoire pour générer des rendus produit (photo studio + montage 3D éclaté). Réservé aux comptes approuvés (même session que le chat) ; la génération d'image passe par la route serveur `/api/studio/generate`, qui appelle l'API Gemini avec la clé `GEMINI_API_KEY` définie côté serveur — la clé n'est jamais exposée au navigateur. Sans cette variable, un aperçu simulé est affiché à la place.
 
 ## Déploiement (Vercel)
 
@@ -24,6 +25,7 @@ Messagerie web mobile-first pour chat instantané et éphémère (façon WhatsAp
 |---|---|---|
 | `ADMIN_PIN` | Code PIN admin utilisé uniquement à la toute première connexion (avant qu'un PIN ne soit enregistré en base) | `763609` |
 | `JWT_SECRET` | Secret de signature des sessions | dérivé de l'URL de la base |
+| `GEMINI_API_KEY` | Clé API Google Gemini pour la génération d'images du Studio IA 3D (`/studio-ia-3d.html`) | aucune — aperçu simulé si absente |
 
 **Recommandé en production** : définir `JWT_SECRET` (chaîne aléatoire longue), puis changer le code PIN admin depuis le panneau d'administration dès la première connexion (le nouveau PIN est stocké haché en base et prend le pas sur `ADMIN_PIN`).
 

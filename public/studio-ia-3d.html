@@ -426,8 +426,6 @@
     </footer>
 
     <script>
-        const apiKey = "";
-
         // Dictionnaire des sources
         const sourceImages = {
             'watch-1': '',
@@ -596,18 +594,6 @@
             }
         }
 
-        async function fetchWithRetry(url, options, maxRetries = 5) {
-            const delays = [1000, 2000, 4000, 8000, 16000];
-            for (let i = 0; i < maxRetries; i++) {
-                try {
-                    const response = await fetch(url, options);
-                    if (response.ok) return await response.json();
-                } catch (e) {}
-                if (i < maxRetries - 1) await new Promise(r => setTimeout(r, delays[i]));
-            }
-            throw new Error("Erreur de connexion.");
-        }
-
         // Génération de la Scène Photo
         async function generateScene() {
             const loadingState = document.getElementById('loadingState');
@@ -666,37 +652,36 @@
             const selectedBase64 = sourceImages[selectedImageKey];
 
             try {
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
-
-                const payload = {
-                    contents: [{
-                        parts: [
-                            { text: promptText },
-                            {
-                                inlineData: {
-                                    mimeType: "image/png",
-                                    data: selectedBase64
-                                }
-                            }
-                        ]
-                    }],
-                    generationConfig: {
-                        responseModalities: ["TEXT", "IMAGE"]
-                    }
-                };
-
-                const result = await fetchWithRetry(endpoint, {
+                const response = await fetch('/api/studio/generate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        promptText,
+                        imageBase64: selectedBase64,
+                        mimeType: 'image/png'
+                    })
                 });
 
-                const candidatePart = result.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (response.status === 401) {
+                    document.getElementById('statusText').innerText = "Connecte-toi à SecureChat pour générer un rendu IA — aperçu simulé affiché";
+                    showMockRender(tableSurface);
+                    return;
+                }
 
-                if (candidatePart && candidatePart.inlineData) {
-                    const base64Data = candidatePart.inlineData.data;
-                    const mimeType = candidatePart.inlineData.mimeType || 'image/png';
-                    resultImg.src = `data:${mimeType};base64,${base64Data}`;
+                if (response.status === 501) {
+                    document.getElementById('statusText').innerText = "Clé API IA non configurée — aperçu simulé affiché";
+                    showMockRender(tableSurface);
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`Le service de génération a répondu avec le statut ${response.status}.`);
+                }
+
+                const result = await response.json();
+
+                if (result.imageBase64) {
+                    resultImg.src = `data:${result.mimeType || 'image/png'};base64,${result.imageBase64}`;
                     resultImg.classList.remove('hidden');
                     placeholderState.classList.add('hidden');
                     downloadBtn.classList.remove('hidden');
