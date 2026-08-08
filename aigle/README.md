@@ -92,5 +92,55 @@ Aigle implémente les deux prompts fournis :
   comptes relais, transactions rapides, analyse des montants, temporelle et nocturne, anomalies,
   score analytique de priorité, qualité des données, rapport final.
 
-Les évolutions serveur/mobile décrites dans les prompts (API REST, PostgreSQL, écrans mobiles)
-constituent une cible ultérieure ; la présente version couvre le moteur d'analyse complet en local.
+## Backend REST (API) — persistance PostgreSQL & rôles
+
+En plus de l'outil autonome (`index.html`), Aigle dispose d'un **backend REST** intégré à
+l'application Next.js du dépôt, avec **persistance PostgreSQL**, **authentification** (session JWT
+existante) et **rôles applicatifs** `admin` / `analyste` / `lecteur` (§41). Le moteur d'analyse
+serveur (`lib/aigle/analysis.js`) produit exactement les mêmes résultats que le moteur client.
+
+### Rôles (§41)
+- **lecteur** : lecture des analyses uniquement.
+- **analyste** : + création d'enquêtes, import de fichiers, **exports** (contrôle des exports).
+- **admin** : + journal d'audit et attribution des rôles. Un administrateur du chat est admin Aigle.
+
+Chaque appel sensible est journalisé dans `aigle_audit_log` (utilisateur, action, pivot, IP,
+version du moteur, horodatage) — traçabilité §37.
+
+### Endpoints principaux (préfixe `/api/aigle`)
+
+| Méthode & route | Rôle | Rôle mini |
+|---|---|---|
+| `GET /me` | rôle Aigle courant | lecteur |
+| `GET/POST /investigations` | liste / création de dossier | lecteur / analyste |
+| `GET/DELETE /investigations/:id` | détail / suppression | lecteur / analyste |
+| `POST /investigations/:id/protagonists` | ajout protagoniste | analyste |
+| `DELETE /investigations/:id/protagonists/:pid` | retrait | analyste |
+| `POST/DELETE /investigations/:id/protagonists/:pid/numbers` | associer / retirer un numéro | analyste |
+| `POST /investigations/:id/import` | import CSV (`{kind:'cdr'\|'om', filename, csv}`) | analyste |
+| `GET /investigations/:id/analysis?view=…&pivot=…` | statistics, timeline, network, locations, devices, money, temporal, anomalies, scores, quality, numbers | lecteur |
+| `GET /investigations/:id/pivot/:number` | fiche pivot complète (stats + relations + réseau + timeline) | lecteur |
+| `GET /investigations/:id/export?format=json\|csv&dataset=…&pivot=…` | export (contrôle d'export) | analyste |
+| `GET /audit` | journal d'analyse | admin |
+| `PATCH /aigle/admin/users/:id` | attribution du rôle Aigle | admin |
+
+Le paramètre `pivot` accepte un numéro brut (`70010203`) ou un protagoniste (`protagonist:<id>`,
+qui agrège tous ses numéros).
+
+### Schéma & configuration
+Les tables (`aigle_investigations`, `aigle_protagonists`, `aigle_numbers`, `aigle_cdr`,
+`aigle_om`, `aigle_audit_log`, colonne `users.aigle_role`) sont créées automatiquement au premier
+accès à la base (schéma embarqué, idempotent). Configurer `POSTGRES_URL` (et `JWT_SECRET`) comme
+pour le reste de l'application. Un `sslmode=disable` explicite est respecté pour un Postgres local.
+
+### Tests réalisés
+- Tests unitaires du moteur serveur (résultats identiques au moteur client).
+- `next build` : les 12 routes compilent.
+- **Intégration bout‑en‑bout sur Postgres réel** : création d'enquête, import CDR+OM, `numbers`,
+  `pivot`, `anomalies`, `scores`, `money`, exports JSON/CSV, journal d'audit.
+- **Contrôle d'accès** vérifié : lecteur → lecture 200 mais import/export/admin 403 ; sans session 401.
+
+## Application mobile
+
+Les écrans mobiles (Dossiers, Pivot, Graphe, Timeline, Carte, Terminaux, Statistiques) consomment
+directement les endpoints ci‑dessus ; ils constituent la prochaine étape.
