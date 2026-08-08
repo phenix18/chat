@@ -1,0 +1,18 @@
+{
+  "name": "ANALYSTE — Extraction & analyse forensique mobile",
+  "short_name": "ANALYSTE",
+  "description": "Application mobile d'extraction et d'analyse forensique de données mobiles.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e13",
+  "theme_color": "#0b0e13",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0e13'/%3E%3Ctext x='256' y='330' font-family='monospace' font-size='260' font-weight='700' fill='%2322d3ee' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
