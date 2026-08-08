@@ -342,6 +342,47 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ===================== BANDEAU DÉMO ===================== */
+.demo-ribbon {
+  flex-shrink: 0; z-index: 25; text-align: center;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+  color: var(--warn); background: #1c1407; border-bottom: 1px solid #33280f;
+  padding: 3px 8px;
+}
+
+/* ===================== ÉCRAN CONSENTEMENT ===================== */
+.consent { flex: 1; padding: 20px 22px 8px; display: flex; flex-direction: column; }
+.consent-badge {
+  align-self: flex-start; font-family: var(--mono); font-size: 10px; letter-spacing: .14em;
+  color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 3px 8px; margin-bottom: 20px;
+}
+.consent-logo {
+  font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--accent);
+  background: #0b0e13; border: 1px solid #123; display: inline-block; align-self: flex-start;
+  padding: 5px 10px; border-radius: 3px; margin-bottom: 16px;
+}
+.consent-title { font-size: 23px; font-weight: 700; margin-bottom: 12px; }
+.consent-lead { font-size: 13px; color: var(--ink-2); line-height: 1.6; margin-bottom: 18px; }
+.consent-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.consent-list li { display: flex; gap: 10px; font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+.consent-list li span { color: var(--ok); flex-shrink: 0; font-weight: 700; }
+.ack {
+  display: flex; align-items: flex-start; gap: 11px; text-align: left; width: 100%;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px;
+  font-size: 12.5px; color: var(--ink); transition: border-color .15s; margin-bottom: 14px;
+}
+.ack.on { border-color: var(--accent); }
+.ack-box {
+  width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+  background: #1a1f28; color: var(--accent-ink); border: 1px solid #2a3441; transition: all .15s;
+}
+.ack.on .ack-box { background: var(--accent); border-color: var(--accent); }
+.consent-note { font-size: 11px; color: var(--muted-2); line-height: 1.5; }
+.consent-note b { color: var(--warn); }
+.cta.disabled { background: #1a1f28; color: var(--muted-2); cursor: not-allowed; }
+.cta.disabled:active { transform: none; filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: .01ms !important; }
 }

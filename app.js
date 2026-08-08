@@ -53,7 +53,8 @@ const LOCKED_METHODS = [
 
 /* ------------------------------ ÉTAT ------------------------------- */
 const state = {
-  screen: 'connexion',
+  screen: 'consent',
+  ack: false,
   stack: [],
   selectedType: 'complete',
   modules: MODULES.map((_, i) => i < 4),   // 4 premiers cochés
@@ -71,6 +72,35 @@ const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','
 
 /* ---------------------------- ÉCRANS ------------------------------- */
 const screens = {};
+
+/* 00 — Autorisation & consentement (écran d'accueil) */
+screens.consent = () => `
+  <div class="screen-inner">
+    <div class="consent">
+      <div class="consent-badge">DÉMONSTRATION</div>
+      <div class="consent-logo">ANALYSTE</div>
+      <div class="consent-title">Autorisation &amp; consentement</div>
+      <p class="consent-lead">
+        Cette maquette illustre une interface de forensique mobile.
+        Un examen réel ne peut se faire que sur un appareil que vous
+        possédez, ou dans un cadre légal (mandat, réquisition), avec le
+        consentement du détenteur et une chaîne de possession documentée.
+      </p>
+      <ul class="consent-list">
+        <li><span>✓</span> J'agis sur un appareil m'appartenant ou que je suis légalement autorisé à examiner.</li>
+        <li><span>✓</span> Le détenteur déverrouille et approuve lui-même la connexion.</li>
+        <li><span>✓</span> Aucun contournement de verrouillage ni accès à l'insu de la personne.</li>
+      </ul>
+      <button class="ack ${state.ack ? 'on' : ''}" data-ack="1">
+        <span class="ack-box">${state.ack ? '✓' : ''}</span>
+        <span>Je dispose de l'autorisation et du consentement requis.</span>
+      </button>
+      <div class="consent-note">Rappel : toutes les données affichées ensuite (dossier, messages, IMEI…) sont <b>fictives</b>.</div>
+    </div>
+    <div class="footer-cta">
+      <button class="cta ${state.ack ? '' : 'disabled'}" ${state.ack ? 'data-go="connexion"' : 'disabled'}>Accéder à la démonstration</button>
+    </div>
+  </div>`;
 
 /* 01 — Connexion */
 screens.connexion = () => `
@@ -343,7 +373,7 @@ const vp = document.getElementById('viewport');
 function render() {
   vp.innerHTML = `<section class="screen active" id="scr">${screens[state.screen]()}</section>`;
   // onglet actif
-  const tabForScreen = { connexion:'connexion', extraction:'connexion', progression:'connexion',
+  const tabForScreen = { consent:'connexion', connexion:'connexion', extraction:'connexion', progression:'connexion',
                          dashboard:'dashboard', messages:'messages', detail:'messages',
                          report:'report', locked:'connexion' };
   document.querySelectorAll('.tab').forEach(t =>
@@ -475,6 +505,7 @@ document.getElementById('device').addEventListener('click', e => {
   const t = e.target;
   const closest = (sel) => t.closest(sel);
 
+  const ackEl = closest('[data-ack]');          if (ackEl) { state.ack = !state.ack; return render(); }
   const goEl = closest('[data-go]');           if (goEl) { return go(goEl.dataset.go); }
   const backEl = closest('[data-back]');        if (backEl) { return back(); }
   const toastEl2 = closest('[data-toast]');     if (toastEl2) { return toast(toastEl2.dataset.toast); }
