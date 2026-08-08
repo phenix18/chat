@@ -342,6 +342,25 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ===================== ANALYSE (graphiques) ===================== */
+.fchart { display: flex; align-items: flex-end; gap: 3px; height: 90px; }
+.fbar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.fbar-fill { width: 100%; border-radius: 2px 2px 0 0; transition: height .3s ease; min-height: 3px; }
+.fchart-axis { display: flex; justify-content: space-between; margin-top: 6px; font-family: var(--mono); font-size: 9px; color: var(--muted-2); }
+.cbar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.cbar-name { font-size: 12.5px; }
+.cbar-n { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.cbar-track { height: 8px; background: #0b0e13; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+.cbar-fill { height: 100%; border-radius: 5px; transition: width .35s ease; }
+.cluster { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.cluster-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.cluster-theme { font-size: 14px; font-weight: 700; }
+.cluster-count { font-size: 9.5px; font-family: var(--mono); padding: 2px 7px; border-radius: 4px; border: 1px solid; }
+.link-graph { margin: 4px 0 8px; }
+.cluster-facts { display: flex; flex-direction: column; gap: 5px; }
+.fact { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); }
+.fact-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
 /* ===================== BANDEAU DÉMO ===================== */
 .demo-ribbon {
   flex-shrink: 0; z-index: 25; text-align: center;

@@ -348,6 +348,91 @@ screens.locked = () => `
     <div class="footer-cta"><button class="cta" data-toast="Méthode ISP planifiée — en attente d'autorisation">Lancer la méthode sélectionnée</button></div>
   </div>`;
 
+/* ---- Données d'analyse (fictives, cohérentes avec les messages) ---- */
+const ACTIVITY_BY_HOUR = [0,0,1,0,0,0,0,1,2,3,2,1,2,1,1,2,2,3,4,3,5,9,7,6]; // 24 h
+const TOP_CONTACTS = [
+  { name: 'Contact inconnu',     count: 23, flag: true  },
+  { name: 'Marine Dubois',       count: 14, flag: false },
+  { name: '+33 6 98 77 21 40',   count: 11, flag: true  },
+  { name: 'J. Moreau',           count: 9,  flag: false },
+  { name: 'Sophie L.',           count: 7,  flag: false },
+];
+const FACT_LINKS = [
+  { theme: 'Rencontres & lieux', tone: 'accent', entities: ['Marine Dubois', 'J. Moreau', 'Sophie L.'],
+    facts: ['« entrepôt à 22h »', '« rendez-vous vendredi »', '« rdv demain 10h »'] },
+  { theme: 'Transferts financiers', tone: 'warn', entities: ['Contact inconnu', 'Signal'],
+    facts: ['« transfert effectué, code 4471 »', 'mot-clé « virement »'] },
+  { theme: 'Effacement de traces', tone: 'danger', entities: ['Telegram', 'Signal'],
+    facts: ['« supprime cette conversation »', '« supprime après lecture »'] },
+];
+
+/* 10 — Analyse : fréquences d'activité & mise en relation des faits */
+screens.analysis = () => {
+  const maxH = Math.max(...ACTIVITY_BY_HOUR);
+  const bars = ACTIVITY_BY_HOUR.map((v, h) => {
+    const hi = v >= 5, eve = h >= 20;
+    const col = hi ? 'var(--warn)' : eve ? 'var(--accent)' : '#2a3441';
+    return `<div class="fbar" title="${h}h : ${v}"><div class="fbar-fill" style="height:${Math.max(4, Math.round(v / maxH * 100))}%; background:${col}"></div></div>`;
+  }).join('');
+  const maxC = Math.max(...TOP_CONTACTS.map(c => c.count));
+  const contacts = TOP_CONTACTS.map(c => `
+    <div class="cbar">
+      <div class="cbar-top"><span class="cbar-name">${esc(c.name)}${c.flag ? ' <span class="tag del" style="padding:1px 5px">suspect</span>' : ''}</span><span class="cbar-n">${c.count}</span></div>
+      <div class="cbar-track"><div class="cbar-fill" style="width:${Math.round(c.count / maxC * 100)}%; background:${c.flag ? 'var(--warn)' : 'var(--accent)'}"></div></div>
+    </div>`).join('');
+  const clusters = FACT_LINKS.map(cl => {
+    const color = cl.tone === 'danger' ? 'var(--danger)' : cl.tone === 'warn' ? 'var(--warn)' : 'var(--accent)';
+    return `
+      <div class="cluster" style="border-color:${color}33">
+        <div class="cluster-head"><span class="cluster-theme">${esc(cl.theme)}</span><span class="cluster-count" style="color:${color};border-color:${color}">${cl.facts.length} faits liés</span></div>
+        <div class="link-graph">${linkGraph(cl.entities, color)}</div>
+        <div class="cluster-facts">${cl.facts.map(f => `<div class="fact"><span class="fact-dot" style="background:${color}"></span>${esc(f)}</div>`).join('')}</div>
+      </div>`;
+  }).join('');
+  return `
+  <div class="screen-inner">
+    <div class="hd">
+      <div class="hd-eyebrow">${CASE.id}</div>
+      <div class="hd-title">Analyse relationnelle</div>
+      <div class="hd-sub">Corrélation de faits similaires et fréquences d'activité (démonstration).</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="n">28</div><div class="l">Éléments corrélés</div></div>
+      <div class="stat"><div class="n" style="color:var(--warn)">3</div><div class="l">Regroupements</div></div>
+    </div>
+
+    <div class="section-label">FRÉQUENCE D'ACTIVITÉ · PAR HEURE</div>
+    <div class="pad">
+      <div class="card" style="padding:14px">
+        <div class="fchart">${bars}</div>
+        <div class="fchart-axis"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span></div>
+        <div class="meta" style="margin-top:8px">Pic d'activité <b style="color:var(--warn)">21h–23h</b> — cohérent avec les rendez-vous nocturnes signalés.</div>
+      </div>
+    </div>
+
+    <div class="section-label">CONTACTS LES PLUS ACTIFS</div>
+    <div class="pad"><div class="card" style="padding:14px; display:flex; flex-direction:column; gap:12px">${contacts}</div></div>
+
+    <div class="section-label">FAITS LIÉS · MISE EN RELATION</div>
+    <div class="rows" style="padding-bottom:24px">${clusters}</div>
+  </div>`;
+};
+
+// petit graphe nœud-lien : un nœud central relié à chaque entité
+function linkGraph(entities, color) {
+  const w = 300, h = 64, cx = 34, cy = 32;
+  const n = entities.length;
+  const nodes = entities.map((e, i) => {
+    const x = 120;                              // colonne d'entités (libellés à droite)
+    const y = n === 1 ? 32 : Math.round(12 + i * (40 / (n - 1)));
+    return { e, x, y };
+  });
+  const lines = nodes.map(n => `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="${color}" stroke-opacity="0.5" stroke-width="1.2"/>`).join('');
+  const dots = nodes.map(n => `<circle cx="${n.x}" cy="${n.y}" r="4" fill="${color}"/><text x="${n.x + 7}" y="${n.y + 3}" fill="#c3cad4" font-size="9" font-family="'IBM Plex Mono',monospace">${esc(n.e)}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">${lines}<circle cx="${cx}" cy="${cy}" r="6" fill="${color}"/><text x="${cx - 30}" y="${cy - 10}" fill="#e8ebf0" font-size="9" font-family="'IBM Plex Mono',monospace">dossier</text>${dots}</svg>`;
+}
+
 /* --------------------- BOTTOM SHEET (filtres) ---------------------- */
 function sheetHTML() {
   const seg = (id, label) => `<button class="seg-item ${state.filterStatus===id?'sel':''}" data-fstatus="${id}">${label}</button>`;
@@ -367,7 +452,7 @@ function sheetHTML() {
 }
 
 /* --------------------------- NAVIGATION ---------------------------- */
-const MAIN_TABS = ['connexion', 'dashboard', 'messages', 'report'];
+const MAIN_TABS = ['connexion', 'dashboard', 'messages', 'analysis', 'report'];
 const vp = document.getElementById('viewport');
 
 function render() {
@@ -375,7 +460,7 @@ function render() {
   // onglet actif
   const tabForScreen = { consent:'connexion', connexion:'connexion', extraction:'connexion', progression:'connexion',
                          dashboard:'dashboard', messages:'messages', detail:'messages',
-                         report:'report', locked:'connexion' };
+                         analysis:'analysis', report:'report', locked:'connexion' };
   document.querySelectorAll('.tab').forEach(t =>
     t.classList.toggle('active', t.dataset.tab === tabForScreen[state.screen]));
   if (state.screen === 'progression') runProgress();
