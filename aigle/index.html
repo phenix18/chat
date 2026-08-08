@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aigle — Analyse forensique CDR & Orange Money</title>
+<style>
+:root{
+  --color-bg:#f3f2f2; --color-surface:#eae9e9; --color-text:#201e1d;
+  --color-accent:#0088b0; --color-accent-2:#d6006c;
+  --color-divider:color-mix(in srgb,#201e1d 16%,transparent);
+  --color-neutral-100:#f8f4f4; --color-neutral-200:#eae7e7; --color-neutral-300:#d7d3d3;
+  --color-neutral-500:#9b9797; --color-neutral-800:#444141;
+  --color-accent-100:#e9f8ff; --color-accent-500:#38a6cf; --color-accent-800:#004961;
+  --color-accent-2-100:#fff1f4; --color-accent-2-500:#ff458e; --color-accent-2-800:#790e3d;
+  --color-warn-100:#fff6e5; --color-warn-800:#7a4b00; --color-warn-500:#edbb00;
+  --color-ok-100:#e8f7ee; --color-ok-800:#12592f; --color-ok-500:#2ea866;
+  --font-heading:Georgia,"Source Serif 4",serif; --font-body:Georgia,"Source Serif 4",serif;
+  --space-1:5px; --space-2:10px; --space-3:15px; --space-4:20px; --space-5:25px; --space-6:30px; --space-8:40px; --space-10:52px;
+  --radius-sm:1px; --radius-md:2px; --radius-lg:4px;
+  --shadow-sm:0 1px 2px color-mix(in srgb,#2d2b2b 14%,transparent);
+  --shadow-md:0 3px 10px color-mix(in srgb,#2d2b2b 16%,transparent);
+  --shadow-lg:0 12px 32px color-mix(in srgb,#2d2b2b 22%,transparent);
+}
+:root:not([data-theme="light"]){
+  @media (prefers-color-scheme:dark){
+    --color-bg:#181717; --color-surface:#232121; --color-text:#ecebea;
+    --color-accent:#39b6dd; --color-accent-2:#ff6aa6;
+    --color-divider:color-mix(in srgb,#ecebea 18%,transparent);
+    --color-neutral-100:#2a2828; --color-neutral-200:#332f2f; --color-neutral-300:#403c3c;
+    --color-neutral-500:#8a8686; --color-neutral-800:#d7d3d3;
+    --color-accent-100:#0c2c37; --color-accent-500:#38a6cf; --color-accent-800:#bfe8f6;
+    --color-accent-2-100:#3a0f22; --color-accent-2-500:#ff458e; --color-accent-2-800:#ffc7dd;
+    --color-warn-100:#3a2c07; --color-warn-800:#f4d580;
+    --color-ok-100:#0e2c1a; --color-ok-800:#a6e6c1;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.5); --shadow-md:0 3px 12px rgba(0,0,0,.55); --shadow-lg:0 14px 36px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --color-bg:#181717; --color-surface:#232121; --color-text:#ecebea;
+  --color-accent:#39b6dd; --color-accent-2:#ff6aa6;
+  --color-divider:color-mix(in srgb,#ecebea 18%,transparent);
+  --color-neutral-100:#2a2828; --color-neutral-200:#332f2f; --color-neutral-300:#403c3c;
+  --color-neutral-500:#8a8686; --color-neutral-800:#d7d3d3;
+  --color-accent-100:#0c2c37; --color-accent-500:#38a6cf; --color-accent-800:#bfe8f6;
+  --color-accent-2-100:#3a0f22; --color-accent-2-500:#ff458e; --color-accent-2-800:#ffc7dd;
+  --color-warn-100:#3a2c07; --color-warn-800:#f4d580;
+  --color-ok-100:#0e2c1a; --color-ok-800:#a6e6c1;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5); --shadow-md:0 3px 12px rgba(0,0,0,.55); --shadow-lg:0 14px 36px rgba(0,0,0,.6);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-size:15px;line-height:1.55}
+h1,h2,h3,h4{font-family:var(--font-heading);margin:0 0 var(--space-2);line-height:1.15}
+p{margin:0 0 var(--space-3)}
+a{color:var(--color-accent)}
+.text-muted{color:color-mix(in srgb,var(--color-text) 55%,transparent)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+/* nav */
+.nav{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-3) var(--space-5);border-bottom:1px solid var(--color-divider)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand-mark{width:34px;height:34px;flex:none}
+.brand-name{font-family:var(--font-heading);font-size:22px;font-weight:700;letter-spacing:.01em}
+.brand-sub{opacity:.62;font-size:13px}
+.theme-btn{border:1px solid var(--color-divider);background:transparent;color:inherit;border-radius:var(--radius-md);padding:6px 10px;cursor:pointer;font-size:13px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:var(--font-heading);font-size:14px;line-height:1.2;color:var(--color-text);background:transparent;border:1px solid transparent;padding:var(--space-2) calc(var(--space-3)*1.2);border-radius:var(--radius-md)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--color-accent);color:#fff}
+.btn-primary:hover{filter:brightness(.92)}
+.btn-secondary{border-color:var(--color-divider)}
+.btn-secondary:hover{background:color-mix(in srgb,var(--color-text) 7%,transparent)}
+.btn-ghost{color:var(--color-accent);padding-inline:var(--space-2)}
+.btn-ghost:hover{background:color-mix(in srgb,var(--color-accent) 12%,transparent)}
+.btn-sm{font-size:12.5px;padding:6px 10px}
+/* fields */
+.field{margin-bottom:var(--space-3)}
+.field>label{display:block;font-size:12px;margin-bottom:5px;color:color-mix(in srgb,var(--color-text) 70%,transparent)}
+.input{width:100%;min-height:36px;padding:6px 10px;font:inherit;font-size:14px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:var(--radius-md)}
+.input:focus-visible{border-color:var(--color-accent);outline-offset:0}
+select.input{cursor:pointer}
+/* cards */
+.card{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-md);background:var(--color-surface)}
+.card-kicker{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--color-accent)}
+.card-title{font-family:var(--font-heading);font-weight:700;font-size:17px;line-height:1.2}
+.card-body{margin:0;font-size:13px;opacity:.8}
+.elev-sm{box-shadow:var(--shadow-sm)}
+/* tags */
+.tag{display:inline-flex;align-items:center;font-size:11px;letter-spacing:.02em;padding:3px 10px;border-radius:2px}
+.tag-accent{background:var(--color-accent-100);color:var(--color-accent-800)}
+.tag-accent-2{background:var(--color-accent-2-100);color:var(--color-accent-2-800)}
+.tag-neutral{background:var(--color-neutral-100);color:var(--color-neutral-800)}
+.tag-warn{background:var(--color-warn-100);color:var(--color-warn-800)}
+.tag-ok{background:var(--color-ok-100);color:var(--color-ok-800)}
+.tag-outline{border:1px solid var(--color-accent);color:var(--color-accent)}
+/* tables */
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 60%,transparent);padding:var(--space-2);border-bottom:1px solid var(--color-divider);white-space:nowrap}
+.table td{padding:var(--space-2);border-bottom:1px solid color-mix(in srgb,var(--color-text) 8%,transparent);vertical-align:top}
+.table tbody tr:hover{background:color-mix(in srgb,var(--color-text) 4%,transparent)}
+.table-wrap{overflow-x:auto;border-radius:var(--radius-md)}
+/* layout helpers */
+.wrap{max-width:1280px;margin:0 auto;padding:var(--space-6) var(--space-5) var(--space-10)}
+.grid{display:grid;gap:var(--space-4)}
+.g2{grid-template-columns:1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+.row{display:flex;gap:var(--space-3);flex-wrap:wrap}
+.tabs{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-5)}
+.pivotbar{display:flex;align-items:flex-end;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-6)}
+.notice{background:var(--color-accent-100);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin-bottom:var(--space-5);font-size:13.5px;line-height:1.6}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--color-neutral-200);overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--color-accent-500)}
+@media (max-width:860px){.g2,.g4{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+@media print{.nav,.tabs,.pivotbar,.no-print{display:none!important}.wrap{padding:0}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="23" fill="var(--color-accent)"/>
+      <path d="M24 9l7 10-7-3-7 3 7-10z" fill="#fff"/>
+      <path d="M13 22c4 2 7 6 11 6s7-4 11-6c-2 8-6 15-11 17-5-2-9-9-11-17z" fill="#fff"/>
+      <circle cx="24" cy="21" r="2" fill="var(--color-accent)"/>
+    </svg>
+    <div>
+      <div class="brand-name">Aigle</div>
+      <div class="brand-sub">Analyse forensique — CDR téléphoniques &amp; transactions Orange Money</div>
+    </div>
+  </div>
+  <button type="button" class="theme-btn" id="themeBtn">Thème</button>
+</nav>
+
+<div class="wrap">
+  <div class="notice">
+    <strong>Avertissement.</strong> Aigle calcule des <em>indicateurs statistiques factuels</em> à partir des fichiers importés. Il ne constitue pas une preuve et ne remplace aucune procédure judiciaire. Toute observation (« le numéro a été observé dans cette zone ») doit être corroborée avant exploitation ; l'interprétation appartient à l'analyste habilité. Traitement 100&nbsp;% local — aucune donnée n'est transmise à un serveur.
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="pivotbar" id="pivotbar"></div>
+  <main id="view"></main>
+</div>
+
+<script>
+"use strict";
+/* ============================================================================
+   AIGLE — Moteur d'analyse forensique CDR & Orange Money
+   100% client-side. Aucune dépendance externe. Les données restent en mémoire.
+   ========================================================================== */
+
+const A = {
+  state:{
+    activeTab:'cases',
+    cdrRows:[], omRows:[], cdrFileName:'', omFileName:'',
+    pivotNumber:'', pivotProtagonist:null,
+    cases:[], newCaseNom:'', newCaseDesc:'',
+    protagonistDrafts:{}, numeroDrafts:{}, searchQuery:'',
+    countryCode:'226'
+  },
+
+  tabDefs:[
+    {key:'cases',label:'Dossiers'},
+    {key:'import',label:'Import & qualité'},
+    {key:'search',label:'Recherche'},
+    {key:'pivot',label:'Fiche pivot'},
+    {key:'correlations',label:'Corrélations'},
+    {key:'timeline',label:'Chronologie'},
+    {key:'network',label:'Graphe relationnel'},
+    {key:'map',label:'Localisation'},
+    {key:'temporal',label:'Analyse temporelle'},
+    {key:'devices',label:'IMEI / IMSI'},
+    {key:'money',label:'Flux Orange Money'},
+    {key:'anomalies',label:'Anomalies & scores'},
+    {key:'report',label:'Rapport'}
+  ],
+
+  cdrAliases:{
+    date:['date','date_appel','jour','date_debut','date_heure','datetime'],
+    heure:['heure','heure_appel','time','heure_debut','hr'],
+    appelant:['appelant','numero_appelant','msisdn_appelant','a_number','caller','msisdn_a','numero_a','emetteur','calling'],
+    appele:['appele','numero_appele','msisdn_appele','b_number','callee','msisdn_b','numero_b','recepteur','called'],
+    duree:['duree','duration','duree_sec','duree_secondes','duree_appel','dur'],
+    type:['type','type_appel','call_type','nature','evt','event_type','sens'],
+    imei:['imei','imei_appelant','imei_a'],
+    imsi:['imsi','imsi_appelant','imsi_a'],
+    cellule:['cellule','cell_id','id_cellule','site','localisation_cellule','cellule_appelant','cgi','lac_ci'],
+    mat:['mat','mat_appelant','antenne'],
+    localite:['localite','localite_appelant','ville','zone','locality'],
+    lat:['lat','latitude','lat_appelant'],
+    lon:['lon','long','longitude','lon_appelant','lng'],
+    operateur:['operateur','operator','reseau']
+  },
+
+  omAliases:{
+    date:['date','date_transaction','jour','date_heure','datetime'],
+    heure:['heure','heure_transaction','time','hr'],
+    expediteur:['expediteur','sender','numero_expediteur','msisdn_emetteur','emetteur','numero_emetteur','from','source','payeur'],
+    destinataire:['destinataire','receiver','numero_destinataire','msisdn_beneficiaire','beneficiaire','numero_beneficiaire','to','dest','beneficiaire'],
+    montant:['montant','amount','montant_fcfa','montant_xof','valeur','value'],
+    frais:['frais','fee','fees','commission','comm','taxe','tax'],
+    type:['type','type_transaction','transaction_type','nature','code','service','operation'],
+    canal:['canal','channel','mode'],
+    agent:['agent','id_agent','point_vente','code_agent','marchand','merchant'],
+    solde:['solde','balance','solde_apres','solde_apr','new_balance'],
+    reference:['reference','ref','id_transaction','transaction_id','txn_id','trans_id'],
+    statut:['statut','status','etat']
+  },
+
+  /* ---------- utilitaires ---------- */
+  uid(){return 'id'+Math.random().toString(36).slice(2,10)},
+  esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))},
+
+  normalizeHeader(h){
+    return String(h).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  },
+
+  // Normalisation numéro (Burkina Faso par défaut, code pays configurable).
+  // Conserve toujours la valeur originale ; renvoie une forme canonique pour le rapprochement.
+  normNum(raw){
+    if(raw==null) return '';
+    let s=String(raw).trim();
+    if(!s) return '';
+    const hasPlus=s.trim().startsWith('+');
+    let digits=s.replace(/[^\d]/g,'');
+    if(!digits) return '';
+    const cc=this.state.countryCode||'226';
+    // 00CC.... -> CC....
+    if(digits.startsWith('00'+cc)) digits=digits.slice(2);
+    else if(hasPlus && digits.startsWith(cc)) digits=digits; // +CC...
+    // CCXXXXXXXX (indicatif accolé)
+    if(digits.length>8 && digits.startsWith(cc)) digits=digits.slice(cc.length);
+    // 0XXXXXXXX -> XXXXXXXX (préfixe national)
+    if(digits.length===9 && digits.startsWith('0')) digits=digits.slice(1);
+    // garde les 8 derniers chiffres si numéro national plausible
+    if(digits.length>8 && digits.length<=11) digits=digits.slice(-8);
+    return digits;
+  },
+
+  parseCSV(text){
+    // supprime BOM
+    text=text.replace(/^﻿/,'');
+    const rawLines=text.split(/\r\n|\n|\r/);
+    // détecte délimiteur sur la 1re ligne non vide
+    const first=rawLines.find(l=>l.trim().length)||'';
+    const counts={';':(first.match(/;/g)||[]).length,',':(first.match(/,/g)||[]).length,'\t':(first.match(/\t/g)||[]).length};
+    const delim=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+    // parseur gérant les guillemets
+    const rows=[]; let field='',row=[],inQ=false;
+    const pushField=()=>{row.push(field);field=''};
+    const pushRow=()=>{rows.push(row);row=[]};
+    const src=text;
+    for(let i=0;i<src.length;i++){
+      const ch=src[i];
+      if(inQ){
+        if(ch==='"'){ if(src[i+1]==='"'){field+='"';i++;} else inQ=false; }
+        else field+=ch;
+      }else{
+        if(ch==='"') inQ=true;
+        else if(ch===delim) pushField();
+        else if(ch==='\n'){pushField();pushRow();}
+        else if(ch==='\r'){/*skip*/}
+        else field+=ch;
+      }
+    }
+    if(field.length||row.length){pushField();pushRow();}
+    const nonEmpty=rows.filter(r=>r.some(c=>String(c).trim().length));
+    if(!nonEmpty.length) return [];
+    const headers=nonEmpty[0].map(h=>this.normalizeHeader(h));
+    return nonEmpty.slice(1).map(cols=>{
+      const obj={};
+      headers.forEach((h,i)=>{obj[h]=(cols[i]!==undefined?String(cols[i]):'').trim();});
+      return obj;
+    });
+  },
+
+  mapRow(raw,aliases,kind){
+    const keys=Object.keys(raw);
+    const out={_raw:raw};
+    for(const canon in aliases){
+      const found=aliases[canon].find(a=>keys.includes(a));
+      out[canon]=found?raw[found]:'';
+    }
+    if(kind==='cdr'){
+      out.appelant_o=out.appelant; out.appele_o=out.appele;
+      out.appelant=this.normNum(out.appelant); out.appele=this.normNum(out.appele);
+    }else{
+      out.expediteur_o=out.expediteur; out.destinataire_o=out.destinataire;
+      out.expediteur=this.normNum(out.expediteur); out.destinataire=this.normNum(out.destinataire);
+    }
+    return out;
+  },
+
+  parseDateTime(dateStr,timeStr){
+    if(!dateStr) return null;
+    let d=String(dateStr).trim(); let tPart='';
+    // si la date embarque déjà l'heure
+    const dtm=d.match(/^(.*?)[ T](\d{1,2}:\d{2}(?::\d{2})?)$/);
+    if(dtm){ d=dtm[1].trim(); tPart=dtm[2]; }
+    let iso=null;
+    if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)){
+      const [y,m,dd]=d.split('-'); iso=`${y}-${m.padStart(2,'0')}-${dd.padStart(2,'0')}`;
+    }else{
+      const m=d.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+      if(m){let[,dd,mm,yy]=m; if(yy.length===2) yy='20'+yy; iso=`${yy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`;}
+    }
+    if(!iso) return null;
+    let t=(timeStr||tPart||'00:00').toString().trim();
+    if(/^\d{1,2}:\d{2}$/.test(t)) t=t+':00';
+    if(!/^\d{1,2}:\d{2}:\d{2}$/.test(t)) t='00:00:00';
+    if(t.length===7) t='0'+t;
+    const dt=new Date(`${iso}T${t}`);
+    return isNaN(dt.getTime())?null:dt;
+  },
+
+  fmtDate(d){return d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})},
+  fmtDay(d){return d.toLocaleDateString('fr-FR')},
+  fmtDuree(sec){const s=Math.round(sec);const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;return h?`${h}h${String(m).padStart(2,'0')}`:m?`${m}min${String(r).padStart(2,'0')}`:`${r}s`},
+  fmtMoney(n){return Math.round(n).toLocaleString('fr-FR')+' F'},
+  pct(a,b){return b?Math.round(a/b*100):0}
+};
+</script>
+<script src="./engine.js"></script>
+<script src="./views.js"></script>
+<script>A.init();</script>
+</body>
+</html>
