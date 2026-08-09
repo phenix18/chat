@@ -34,10 +34,3 @@ npm install
 cp .env.example .env.local   # renseigner POSTGRES_URL
 npm run dev
 ```
-
-## Autres projets de ce dépôt
-
-- [`argus-osint-extension/`](argus-osint-extension/) — **Argus**, extension navigateur
-  (Manifest V3) de pivot OSINT : détection d'indicateurs, ouverture des bonnes sources
-  publiques en un clic, dossier d'enquête exportable (Markdown, CSV, JSON, STIX 2.1).
-  Projet indépendant de SecureChat, sans dépendance et entièrement local.
