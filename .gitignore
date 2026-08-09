@@ -1,5 +1,9 @@
-node_modules
-.next
-.env
-.env.local
+# Éditeurs / OS
+.DS_Store
+Thumbs.db
+
+# Vercel
 .vercel
+
+# Journaux
+*.log

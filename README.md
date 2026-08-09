@@ -1,36 +1,59 @@
-# SecureChat
+# ANALYSTE — site mobile web
 
-Messagerie web mobile-first pour chat instantané et éphémère (façon WhatsApp) — application Next.js réelle avec base PostgreSQL, inscription, approbation administrateur, salons et droits d'accès. Aucune donnée de démo : tout est persisté en base et fonctionnel de bout en bout.
+Site mobile web reproduisant le design **« ANALYSTE — Extraction & analyse forensique mobile »** :
+une application de forensique mobile (extraction et analyse de données d'un téléphone dans le
+cadre d'un dossier d'enquête). Les 9 maquettes du design d'origine sont ici transformées en un
+**vrai parcours mobile navigable et interactif**.
 
-## Fonctionnement
+> ⚠️ Contenu de démonstration. Toutes les données (dossier `CASE-2024-0417`, messages, IMEI,
+> hashs…) sont fictives et servent uniquement à illustrer l'interface.
 
-- **Utilisateurs** : créent un compte avec un pseudo + un code PIN à 6 chiffres (haché en base, jamais stocké en clair). Le compte reste « en attente » tant que l'admin ne l'approuve pas.
-- **Admin** : pas de bouton visible sur l'accueil — l'accès est caché : il faut taper 5 fois sur le logo de l'app pour faire apparaître l'écran de connexion administrateur, puis entrer le code PIN admin (`763609` par défaut, modifiable ensuite). Le compte admin est créé automatiquement au premier login.
-- **Droits d'accès** : l'admin peut approuver/refuser/bannir des comptes, promouvoir un utilisateur au rôle administrateur (ou le rétrograder — impossible de rétrograder le dernier admin), autoriser un utilisateur précis à créer des salons, créer directement un compte pré-approuvé, et supprimer un compte.
-- **Réglages du site** : depuis le panneau d'administration, l'admin peut changer le nom du site, la durée des messages éphémères, activer/désactiver l'inscription libre, et changer le code PIN administrateur — le tout stocké en base, sans variable d'environnement à modifier.
-- **Messagerie réelle** : messages persistés en base (messages directs + salons), partagés entre tous les comptes approuvés, avec liste de conversations, salons ouverts/verrouillés et création de salons pour les utilisateurs autorisés.
-- **Messages éphémères** : supprimés côté serveur après la durée configurée par l'admin (10 s par défaut).
-- **Sécurité** : PIN haché (bcrypt), session JWT en cookie httpOnly, verrouillage 15 min après 5 tentatives échouées, PIN admin haché en base et changeable uniquement en le confirmant.
+## Aperçu
 
-## Déploiement (Vercel)
+| Écran | Contenu |
+|------|---------|
+| 01 · Connexion appareil | Choix de la méthode de connexion (USB/Wi‑Fi/Bluetooth), appareil détecté |
+| 02 · Type d'extraction | Sélection (complète / rapide / ciblée) + modules de données |
+| 03 · Progression | Anneau de progression animé, étapes, journal terminal en direct |
+| 04 · Tableau de bord | Statistiques, catégories, dossiers récents |
+| 05 · Messages | Recherche, filtres de statut, liste des messages |
+| 06 · Filtres avancés | Feuille inférieure (statut, période, application, mot‑clé) |
+| 07 · Détail | Message + métadonnées forensiques (source, offset, hash…) |
+| 08 · Rapport / export | Sections à inclure, format, traçabilité, signature |
+| 09 · Appareil verrouillé | Méthodes alternatives (ISP, JTAG, chip‑off…) |
 
-1. Importer le repo dans Vercel
-2. Ajouter une base **Postgres** au projet (Storage → Create Database) — `POSTGRES_URL` est injectée automatiquement
-3. Déployer. C'est tout : les tables sont créées automatiquement au premier accès.
+## Interactivité
 
-### Variables d'environnement (optionnelles)
+- Navigation par barre d'onglets (Connexion · Dossier · Données · Rapport) et parcours pas‑à‑pas.
+- Sélection du type d'extraction et bascule des modules.
+- Progression **animée** (pourcentage, temps restant, étapes, terminal), avec pause/reprise.
+- Filtrage des messages par statut, recherche plein texte et feuille de filtres avancés.
+- Ouverture du détail d'un message avec ses métadonnées.
+- Sélection des sections et du format de rapport.
 
-| Variable | Rôle | Défaut |
-|---|---|---|
-| `ADMIN_PIN` | Code PIN admin utilisé uniquement à la toute première connexion (avant qu'un PIN ne soit enregistré en base) | `763609` |
-| `JWT_SECRET` | Secret de signature des sessions | dérivé de l'URL de la base |
+## Structure
 
-**Recommandé en production** : définir `JWT_SECRET` (chaîne aléatoire longue), puis changer le code PIN admin depuis le panneau d'administration dès la première connexion (le nouveau PIN est stocké haché en base et prend le pas sur `ADMIN_PIN`).
-
-## Développement local
+Projet statique autonome, à la racine du dépôt :
 
 ```
-npm install
-cp .env.example .env.local   # renseigner POSTGRES_URL
-npm run dev
+index.html      # point d'entrée
+styles.css       # thème et mise en page
+app.js           # données, écrans, navigation, interactions
+manifest.json    # métadonnées PWA
+```
+
+## Technique
+
+- **HTML / CSS / JavaScript** natifs, sans dépendance ni build.
+- Design fidèle : thème sombre `#0b0e13`, accent cyan `#22d3ee`, polices *IBM Plex Sans / Mono*.
+- Mobile‑first : plein écran sur téléphone, cadre d'appareil centré sur grand écran.
+  Zones sûres (`env(safe-area-inset-*)`), installable en PWA via le manifeste.
+
+## Lancer en local
+
+Ouvrez `index.html` dans un navigateur, ou servez le dossier :
+
+```bash
+python3 -m http.server 8000
+# puis http://localhost:8000  (idéalement en mode responsive / téléphone)
 ```
