@@ -1,0 +1,19 @@
+{
+  "extName": {
+    "message": "Argus — OSINT Pivot",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Detects indicators (IPs, domains, emails, hashes, wallets…), opens the right OSINT tools in one click and builds an exportable case file. 100% local.",
+    "description": "Description shown in the store and the extension manager"
+  },
+  "actionTitle": {
+    "message": "Argus — open the investigation panel"
+  },
+  "cmdOpenPanel": {
+    "message": "Open the Argus panel"
+  },
+  "cmdExtractPage": {
+    "message": "Extract indicators from the page"
+  }
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Argus — panneau d'enquête</title>
+    <link rel="stylesheet" href="../assets/argus.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <img class="topbar__logo" src="../assets/icons/icon-48.png" alt="" />
+        <h1 class="topbar__title">Argus <small>panneau d'enquête</small></h1>
+        <span class="topbar__spacer"></span>
+        <button id="btn-options" class="btn btn--ghost btn--icon" title="Réglages" aria-label="Réglages">⚙︎</button>
+      </header>
+
+      <div class="panel-body">
+        <section class="query" aria-label="Requête">
+          <div class="row">
+            <input
+              id="query-input"
+              class="field query__input grow"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="IP, domaine, e-mail, hash, pseudo, wallet, CVE…"
+              aria-label="Valeur à analyser"
+            />
+            <button id="btn-analyze" class="btn btn--primary">Analyser</button>
+          </div>
+          <div class="row row--wrap" id="query-meta">
+            <span class="chip chip--muted" id="type-chip">Aucune valeur</span>
+            <span class="topbar__spacer"></span>
+            <button id="btn-copy" class="btn btn--sm" title="Copier la valeur">Copier</button>
+            <button id="btn-defang" class="btn btn--sm" title="Copier sous forme neutralisée">Neutraliser</button>
+            <button id="btn-add-case" class="btn btn--sm">+ Dossier</button>
+          </div>
+        </section>
+
+        <nav class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tab-pivots" aria-controls="panel-pivots" aria-selected="true">Pivots</button>
+          <button class="tab" role="tab" id="tab-extract" aria-controls="panel-extract" aria-selected="false">Extraction</button>
+          <button class="tab" role="tab" id="tab-case" aria-controls="panel-case" aria-selected="false">
+            Dossier<span class="tab__count" id="case-count">0</span>
+          </button>
+          <button class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false">Historique</button>
+        </nav>
+
+        <section class="tabpanel" id="panel-pivots" role="tabpanel" aria-labelledby="tab-pivots">
+          <div class="row row--wrap">
+            <input id="source-filter" class="field grow" type="search" placeholder="Filtrer les sources…" aria-label="Filtrer les sources" />
+            <button id="btn-open-top" class="btn btn--sm">Ouvrir les 3 premiers</button>
+          </div>
+          <div id="pivots"></div>
+        </section>
+
+        <section class="tabpanel" id="panel-extract" role="tabpanel" aria-labelledby="tab-extract" hidden>
+          <div class="row row--wrap">
+            <button id="btn-scan-page" class="btn btn--primary">Analyser la page active</button>
+            <button id="btn-scan-text" class="btn">Extraire du texte collé</button>
+          </div>
+          <p class="hint" id="extract-permission-hint" hidden>
+            L'analyse en un clic sur n'importe quel onglet nécessite une autorisation d'accès aux sites.
+            <button id="btn-grant" class="btn btn--sm">Autoriser</button>
+          </p>
+          <textarea
+            id="paste-area"
+            class="field"
+            placeholder="Collez ici un journal, un e-mail, un rapport… Argus en extrait les indicateurs (les valeurs neutralisées hxxp:// et [.] sont reconnues)."
+            aria-label="Texte à analyser"
+          ></textarea>
+          <div class="row row--wrap" id="extract-actions" hidden>
+            <span class="chip chip--muted" id="extract-summary"></span>
+            <span class="topbar__spacer"></span>
+            <button id="btn-select-all" class="btn btn--sm">Tout sélectionner</button>
+            <button id="btn-add-selected" class="btn btn--sm btn--primary">Ajouter au dossier</button>
+          </div>
+          <div id="extract-results"></div>
+        </section>
+
+        <section class="tabpanel" id="panel-case" role="tabpanel" aria-labelledby="tab-case" hidden>
+          <div class="row row--wrap">
+            <select id="case-select" class="field grow" aria-label="Dossier actif"></select>
+            <button id="btn-new-case" class="btn btn--sm">Nouveau</button>
+            <button id="btn-rename-case" class="btn btn--sm">Renommer</button>
+            <button id="btn-delete-case" class="btn btn--sm btn--danger">Supprimer</button>
+          </div>
+          <textarea id="case-notes" class="field" placeholder="Notes d'enquête (enregistrées automatiquement)…" aria-label="Notes"></textarea>
+          <div class="group">
+            <div class="group__header"><span>Indicateurs</span><span class="topbar__spacer"></span><span id="case-items-count">0</span></div>
+            <ul class="list" id="case-items"></ul>
+          </div>
+          <div class="row row--wrap">
+            <select id="export-format" class="field grow" aria-label="Format d'export"></select>
+            <button id="btn-export" class="btn btn--primary btn--sm">Exporter</button>
+            <button id="btn-copy-export" class="btn btn--sm">Copier</button>
+          </div>
+        </section>
+
+        <section class="tabpanel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+          <div class="row">
+            <span class="hint grow">Historique local des valeurs analysées.</span>
+            <button id="btn-clear-history" class="btn btn--sm btn--danger">Vider</button>
+          </div>
+          <div class="group"><ul class="list" id="history-list"></ul></div>
+        </section>
+      </div>
+
+      <div class="statusbar" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>

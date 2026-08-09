@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Argus</title>
+    <link rel="stylesheet" href="../assets/argus.css" />
+  </head>
+  <body>
+    <div class="popup">
+      <div class="row">
+        <img class="topbar__logo" src="../assets/icons/icon-48.png" alt="" />
+        <h1 class="topbar__title grow">Argus</h1>
+        <button id="btn-options" class="btn btn--ghost btn--icon" title="Réglages" aria-label="Réglages">⚙︎</button>
+      </div>
+
+      <input
+        id="query-input"
+        class="field query__input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="IP, domaine, e-mail, hash, pseudo…"
+        aria-label="Valeur à analyser"
+      />
+      <div class="row row--wrap">
+        <span class="chip chip--muted" id="type-chip">Aucune valeur</span>
+      </div>
+
+      <div class="row">
+        <button id="btn-panel" class="btn btn--primary grow">Ouvrir le panneau</button>
+        <button id="btn-scan" class="btn grow">Analyser la page</button>
+      </div>
+
+      <div class="group" id="quick-group" hidden>
+        <div class="group__header"><span>Pivots rapides</span></div>
+        <div class="group__body" id="quick"></div>
+      </div>
+
+      <div class="statusbar" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
